@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="MYGOLD.UZ — оценка и скупка золота в Ташкенте. Актуальный курс, связь и адрес.">
+  <title>MYGOLD.UZ — оценка и скупка золота</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080808;--gold:#d7ad55;--gold-bright:#f3d58e;--gold-muted:#a9823e;--text:#f6f1e7;--muted:#aaa398;--line:rgba(215,173,85,.2)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 50% -15%,rgba(190,143,55,.15),transparent 42%),radial-gradient(ellipse at 100% 55%,rgba(116,82,30,.08),transparent 34%),var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:.01em}a{color:inherit;text-decoration:none}
+    .wrap{width:min(100% - 32px,480px);margin:0 auto;padding:28px 0 36px}.brand{text-align:center;padding:8px 0 22px}.logo{display:block;width:min(72vw,276px);height:auto;margin:0 auto 12px;filter:drop-shadow(0 8px 22px rgba(213,169,75,.13));border-radius:10px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.32em;text-transform:uppercase}.tagline{color:#c8c0b2;font-size:13px;margin:10px 0 0}
+    .rate-card{position:relative;overflow:hidden;margin:8px 0 18px;padding:23px 20px 19px;border:1px solid rgba(225,185,99,.36);border-radius:19px;background:linear-gradient(145deg,rgba(39,32,20,.96),rgba(17,17,15,.98) 62%);box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.035);text-align:center}.rate-card:before{content:"";position:absolute;width:190px;height:190px;right:-90px;top:-110px;border-radius:50%;background:rgba(226,183,91,.12);filter:blur(8px)}.section-kicker{position:relative;color:var(--gold-bright);font-size:11px;letter-spacing:.19em;text-transform:uppercase}.rate-value{position:relative;margin:14px 0 3px;font-size:clamp(31px,9vw,43px);line-height:1.08;font-weight:650;letter-spacing:-.04em;color:#fff4d8}.rate-unit{position:relative;color:#d1c5ac;font-size:13px}.rate-note{position:relative;margin-top:15px;padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5}
+    .actions{display:grid;gap:10px;margin:18px 0 22px}.btn{min-height:55px;display:flex;align-items:center;justify-content:center;gap:11px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#1a1916,#11110f);color:var(--text);font-weight:600;font-size:14px;transition:transform .15s ease,border-color .15s ease,background .15s ease}.btn:active{transform:scale(.985)}.btn-primary{color:#17120a;border-color:#e6c478;background:linear-gradient(135deg,#f2d48d,#c69a45);box-shadow:0 7px 24px rgba(197,151,61,.17)}.btn-primary .sub{color:rgba(23,18,10,.72)}.btn .icon{width:20px;height:20px;display:inline-grid;place-items:center;flex:0 0 20px}.btn .copy{display:flex;flex-direction:column;align-items:center;gap:3px}.btn .sub{color:var(--muted);font-size:10px;font-weight:450}.section-title{display:flex;align-items:center;gap:12px;margin:25px 2px 12px;color:var(--gold-bright);font-size:11px;letter-spacing:.2em;text-transform:uppercase}.section-title:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+    .phones{display:grid;gap:8px}.phone{display:flex;justify-content:space-between;align-items:center;padding:14px 15px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(255,255,255,.035);font-size:14px}.phone strong{font-weight:550;letter-spacing:.025em}.phone span{color:var(--gold);font-size:11px}.footer{text-align:center;padding:27px 0 0;color:#817b70;font-size:10px;letter-spacing:.16em}.footer b{color:var(--gold-muted);font-weight:600}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand">
+      <img class="logo" src="assets/mygold-logo.webp" alt="Официальный логотип MyGold">
+      <div class="eyebrow">Gold buying · Tashkent</div>
+      <p class="tagline">Оценка и скупка золота</p>
+    </header>
+    <section class="rate-card" aria-label="Актуальная цена скупки золота">
+      <div class="section-kicker">Актуальный курс скупки</div>
+      <div class="rate-value" id="rateValue">Курс уточняется</div>
+      <div class="rate-unit" id="rateUnit">за 1 грамм · сум</div>
+      <div class="rate-note">Цена устанавливается MYGOLD и может меняться в течение дня.<br><span id="updatedAt">Ожидаем публикации актуального курса</span></div>
+    </section>
+    <nav class="actions" aria-label="Основные действия">
+      <a class="btn btn-primary" href="tel:+998505050091"><span class="icon" aria-hidden="true">✦</span><span class="copy">Позвонить для оценки золота<span class="sub">Консультация по скупке</span></span></a>
+      <a class="btn" href="https://t.me/Mygold_group" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">➤</span><span class="copy">Наш Telegram<span class="sub">Новости и актуальная информация</span></span></a>
+      <a class="btn" href="https://yandex.uz/maps/10335/tashkent/house/bunyodkor_shoh_ko_chasi_15_1/YkAYdAVjSEIOQFprfX54cnxlYA==/?ll=69.223095%2C41.292966&amp;z=21" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">⌖</span><span class="copy">Мы на карте<span class="sub">Ташкент, улица Бунёдкор, 15/1</span></span></a>
+    </nav>
+    <div class="section-title">Связаться с нами</div>
+    <section class="phones" aria-label="Телефоны">
+      <a class="phone" href="tel:+998505050091"><strong>+998 50 505 00 91</strong><span>Позвонить ↗</span></a>
+      <a class="phone" href="tel:+998777129333"><strong>+998 77 712 93 33</strong><span>Позвонить ↗</span></a>
+      <a class="phone" href="tel:+998983031136"><strong>+998 98 303 11 36</strong><span>Позвонить ↗</span></a>
+    </section>
+    <footer class="footer"><b>MYGOLD.UZ</b><br><br>ВАША ЦЕННОСТЬ — НАША ЗАБОТА</footer>
+  </main>
+  <script>
+    // Endpoint подключим после публикации публичного API Mygolduz.
+    const RATE_API_URL = "";
+    async function loadRate(){
+      if(!RATE_API_URL)return;
+      try{
+        const response=await fetch(RATE_API_URL,{headers:{"Accept":"application/json"},cache:"no-store"});
+        if(!response.ok)throw new Error("Rate request failed");
+        const data=await response.json();const value=Number(data.price_per_gram);
+        if(!Number.isFinite(value)||value<=0)throw new Error("Invalid rate value");
+        document.getElementById("rateValue").textContent=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(value);
+        document.getElementById("rateUnit").textContent="сум за 1 грамм";
+        if(data.updated_at){const date=new Date(data.updated_at);document.getElementById("updatedAt").textContent=Number.isNaN(date.getTime())?"Курс обновлён":"Обновлено: "+new Intl.DateTimeFormat("ru-RU",{dateStyle:"short",timeStyle:"short"}).format(date)}
+        else document.getElementById("updatedAt").textContent="Актуальный курс MYGOLD";
+      }catch(error){document.getElementById("updatedAt").textContent="Не удалось загрузить курс. Уточните по телефону."}
+    }
+    loadRate();
+  </script>
+</body>
+</html>
