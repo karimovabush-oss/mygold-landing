@@ -3,335 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f4ec">
-  <meta name="description" content="MYGOLD — скупка золота, ювелирных изделий и ценностей в Ташкенте. Актуальные цены за грамм в сумах и эквивалент в долларах по официальному курсу Центрального банка Узбекистана.">
-  <title>MYGOLD — скупка золота и ценностей в Ташкенте</title>
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="MYGOLD.UZ — оценка и скупка золота в Ташкенте. Актуальный курс, связь и адрес.">
+  <title>MYGOLD.UZ — оценка и скупка золота</title>
   <style>
-    :root {
-      color-scheme: light;
-      --bg: #f7f5ef;
-      --paper: #fffefa;
-      --paper-soft: #f2efe6;
-      --ink: #20352e;
-      --muted: #778078;
-      --green: #173f34;
-      --green-2: #245848;
-      --gold: #b38b4b;
-      --gold-soft: #e9ddc5;
-      --line: #e8e3d7;
-      --shadow: 0 20px 55px rgba(35, 52, 43, .08);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      background:
-        radial-gradient(ellipse at 8% 0%, rgba(222, 208, 176, .35), transparent 34%),
-        radial-gradient(ellipse at 100% 30%, rgba(211, 223, 210, .40), transparent 32%),
-        var(--bg);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-      letter-spacing: .005em;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    .shell { width: min(100% - 36px, 1040px); margin: 0 auto; padding: 24px 0 42px; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 7px 2px 23px;
-      border-bottom: 1px solid rgba(179, 139, 75, .20);
-    }
-    .brand-lockup { display: flex; align-items: center; gap: 13px; min-width: 0; }
-    .logo-frame {
-      width: 62px; height: 62px; flex: 0 0 62px;
-      display: grid; place-items: center;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: #fff;
-      box-shadow: 0 5px 18px rgba(34, 54, 43, .06);
-    }
-    .logo { display: block; width: 100%; height: 100%; object-fit: contain; padding: 5px; }
-    .brand-name { margin: 0; color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-weight: 700; letter-spacing: .12em; }
-    .brand-caption { margin: 4px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .19em; text-transform: uppercase; }
-    .topbar-link {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 15px;
-      border: 1px solid var(--line); border-radius: 999px;
-      background: rgba(255, 254, 250, .78);
-      color: var(--green); font-size: 12px; font-weight: 650;
-      transition: border-color .18s ease, transform .18s ease;
-      white-space: nowrap;
-    }
-    .topbar-link:hover { border-color: var(--gold); transform: translateY(-1px); }
-
-    .hero {
-      display: grid; grid-template-columns: 1.04fr .96fr;
-      align-items: center; gap: 32px;
-      padding: 44px 0 34px;
-    }
-    .eyebrow { color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
-    h1 {
-      max-width: 560px; margin: 12px 0 13px;
-      color: var(--green); font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(35px, 5vw, 56px); font-weight: 500; line-height: 1.06; letter-spacing: -.025em;
-    }
-    .hero-copy { max-width: 470px; margin: 0; color: #69756d; font-size: 15px; line-height: 1.75; }
-    .hero-note { display: flex; align-items: center; gap: 9px; margin-top: 23px; color: var(--green-2); font-size: 12px; font-weight: 650; }
-    .hero-note .dot { width: 8px; height: 8px; border-radius: 50%; background: #7e9e7f; box-shadow: 0 0 0 4px rgba(126, 158, 127, .14); }
-    .hero-panel {
-      position: relative; min-height: 214px; overflow: hidden;
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 28px 30px;
-      border: 1px solid rgba(179, 139, 75, .30);
-      border-radius: 24px;
-      background: linear-gradient(135deg, #fffefa, #f0eadb);
-      box-shadow: var(--shadow);
-    }
-    .hero-panel:after {
-      content: ""; position: absolute; width: 240px; height: 240px; right: -90px; top: -115px;
-      border: 1px solid rgba(179, 139, 75, .18); border-radius: 50%;
-      box-shadow: 0 0 0 22px rgba(179, 139, 75, .045), 0 0 0 48px rgba(179, 139, 75, .035);
-    }
-    .panel-kicker { position: relative; z-index: 1; color: var(--gold); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
-    .panel-title { position: relative; z-index: 1; max-width: 290px; margin: 13px 0 9px; color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: 28px; line-height: 1.15; }
-    .panel-foot { position: relative; z-index: 1; color: #737b72; font-size: 12px; line-height: 1.6; }
-
-    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin: 17px 0 15px; }
-    .section-heading h2 { margin: 0; color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; }
-    .section-heading p { margin: 0; color: var(--muted); font-size: 11px; text-align: right; }
-
-    .rate-card {
-      position: relative; overflow: hidden;
-      padding: 27px 27px 20px;
-      border: 1px solid rgba(179, 139, 75, .27);
-      border-radius: 22px;
-      background: var(--paper);
-      box-shadow: var(--shadow);
-    }
-    .rate-card:before {
-      content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
-      background: linear-gradient(90deg, #b38b4b, #e5d2aa 50%, #b38b4b);
-    }
-    .rate-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; }
-    .rate-head strong { color: var(--green); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-    .rate-head span { color: var(--muted); font-size: 11px; }
-    .price-head {
-      display: grid; grid-template-columns: minmax(72px, .55fr) minmax(0, 1fr) auto; gap: 10px;
-      padding: 0 14px 9px; color: #9a9a8e; font-size: 10px; letter-spacing: .11em; text-transform: uppercase;
-    }
-    .price-head span:nth-child(2) { text-align: left; }
-    .price-head span:last-child { text-align: right; }
-    .price-list { display: grid; gap: 7px; }
-    .price-row {
-      display: grid; grid-template-columns: minmax(72px, .55fr) minmax(0, 1fr) auto; align-items: center; gap: 10px;
-      padding: 15px 15px;
-      border: 1px solid #eeeae1; border-radius: 13px;
-      background: linear-gradient(100deg, #fffefa, #faf8f2);
-    }
-    .price-info { min-width: 0; }
-    .price-purity { display: block; color: var(--green); font-size: 15px; font-weight: 700; }
-    .price-caption { display: block; margin-top: 3px; color: #92958c; font-size: 10px; }
-    .price-values { display: contents; }
-    .price-uzs { grid-column: 2; display: block; color: var(--green); font-size: clamp(16px, 2.5vw, 20px); font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: left; }
-    .price-usd { grid-column: 3; display: block; margin: 0; color: #8c8d82; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
-    .rate-status { padding: 23px 12px; color: #8a867b; font-size: 13px; text-align: center; line-height: 1.6; }
-    .rate-footer {
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px 18px;
-      margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line);
-      color: #82877f; font-size: 10px; line-height: 1.55;
-    }
-    .rate-footer a { color: var(--green-2); text-decoration: underline; text-underline-offset: 2px; }
-    .refresh { color: var(--green-2); font-weight: 650; }
-
-    .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-    .service {
-      min-height: 102px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-      padding: 16px; border: 1px solid var(--line); border-radius: 15px;
-      background: rgba(255, 254, 250, .82);
-      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
-    }
-    .service:hover { transform: translateY(-2px); border-color: rgba(179, 139, 75, .55); box-shadow: 0 12px 26px rgba(35, 52, 43, .055); }
-    .service-icon { color: var(--gold); font-size: 17px; line-height: 1; }
-    .service strong { color: var(--green); font-size: 13px; line-height: 1.35; }
-    .service small { color: #98998f; font-size: 10px; }
-
-    .contact-strip {
-      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px;
-      margin-top: 29px; padding: 23px 25px;
-      border: 1px solid rgba(23, 63, 52, .12); border-radius: 20px;
-      background: linear-gradient(115deg, #edf1e9, #f7f3e9);
-    }
-    .contact-copy h2 { margin: 0 0 6px; color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 500; }
-    .contact-copy p { margin: 0; color: #758078; font-size: 12px; line-height: 1.55; }
-    .contact-number {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 13px 17px; border-radius: 999px;
-      background: var(--green); color: #fffdf6; font-size: 14px; font-weight: 700; white-space: nowrap;
-      box-shadow: 0 7px 20px rgba(23, 63, 52, .15);
-    }
-
-    .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 22px 0 5px; }
-    .social-link {
-      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-      min-height: 43px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px;
-      background: rgba(255, 254, 250, .9); color: var(--green); font-size: 12px; font-weight: 650;
-      transition: border-color .18s ease, transform .18s ease;
-    }
-    .social-link:hover { border-color: var(--gold); transform: translateY(-1px); }
-    .social-link.instagram { border-color: rgba(179, 139, 75, .45); background: #fffaf0; }
-    .footer { padding: 26px 0 0; color: #92958b; font-size: 10px; line-height: 1.7; text-align: center; }
-    .footer strong { color: var(--gold); font-weight: 700; letter-spacing: .16em; }
-    .footer a { color: var(--green-2); text-decoration: underline; text-underline-offset: 2px; }
-
-    @media (max-width: 760px) {
-      .hero { grid-template-columns: 1fr; gap: 22px; padding-top: 34px; }
-      .hero-panel { min-height: 166px; }
-      .hero-panel:after { right: -125px; }
-      .services { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 520px) {
-      .shell { width: min(100% - 26px, 480px); padding-top: 14px; }
-      .topbar { padding-bottom: 17px; }
-      .logo-frame { width: 52px; height: 52px; flex-basis: 52px; border-radius: 15px; }
-      .brand-name { font-size: 20px; }
-      .brand-caption { font-size: 9px; letter-spacing: .14em; }
-      .topbar-link { padding: 9px 11px; font-size: 11px; }
-      .hero { padding: 30px 0 25px; }
-      h1 { font-size: 38px; }
-      .hero-copy { font-size: 13px; }
-      .hero-panel { padding: 24px 22px; }
-      .panel-title { font-size: 25px; }
-      .section-heading { align-items: start; flex-direction: column; gap: 5px; }
-      .section-heading h2 { font-size: 25px; }
-      .section-heading p { text-align: left; }
-      .rate-card { padding: 23px 13px 15px; border-radius: 18px; }
-      .rate-head { align-items: start; flex-direction: column; gap: 5px; }
-      .price-head { grid-template-columns: 57px minmax(0, 1fr) auto; padding: 0 9px 8px; gap: 7px; font-size: 9px; }
-      .price-head span:nth-child(2) { text-align: left; }
-      .price-head span:last-child { text-align: right; }
-      .price-row { grid-template-columns: 57px minmax(0, 1fr) auto; padding: 13px 10px; gap: 7px; }
-      .price-purity { font-size: 13px; }
-      .price-uzs { font-size: 14px; }
-      .price-usd { font-size: 10px; }
-      .services { gap: 8px; }
-      .service { min-height: 95px; padding: 13px; }
-      .service strong { font-size: 12px; }
-      .contact-strip { grid-template-columns: 1fr; padding: 20px; }
-      .contact-number { width: 100%; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition: none !important; }
-    }
+    :root{color-scheme:dark;--bg:#080808;--gold:#d7ad55;--gold-bright:#f3d58e;--gold-muted:#a9823e;--text:#f6f1e7;--muted:#aaa398;--line:rgba(215,173,85,.2)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 50% -5%,rgba(196,157,84,.25),transparent 46%),radial-gradient(ellipse at 0% 46%,rgba(31,95,72,.28),transparent 44%),radial-gradient(ellipse at 100% 78%,rgba(137,94,39,.19),transparent 40%),linear-gradient(140deg,#101510 0%,#171710 48%,#0b0e0c 100%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:.01em}a{color:inherit;text-decoration:none}
+    .wrap{width:min(100% - 32px,480px);margin:0 auto;padding:28px 0 36px}.brand{text-align:center;padding:8px 0 22px}.logo{display:block;width:min(72vw,276px);height:auto;margin:0 auto 12px;filter:drop-shadow(0 8px 22px rgba(213,169,75,.13));border-radius:10px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.32em;text-transform:uppercase}.tagline{color:#c8c0b2;font-size:13px;margin:10px 0 0}
+    .rate-card{position:relative;overflow:hidden;margin:8px 0 18px;padding:23px 18px 18px;border:1px solid rgba(225,185,99,.36);border-radius:19px;background:linear-gradient(145deg,rgba(39,32,20,.96),rgba(17,17,15,.98) 62%);box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.035)}.rate-card:before{content:"";position:absolute;width:190px;height:190px;right:-90px;top:-110px;border-radius:50%;background:rgba(226,183,91,.12);filter:blur(8px)}.section-kicker{position:relative;margin-bottom:15px;color:var(--gold-bright);font-size:11px;letter-spacing:.19em;text-align:center;text-transform:uppercase}.price-list{position:relative;display:grid;gap:7px}.price-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid rgba(225,185,99,.13);border-radius:11px;background:rgba(255,255,255,.025)}.price-purity{color:#eee2c8;font-size:14px;font-weight:600}.price-purity small{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:400}.price-amount{color:#fff1cc;font-size:15px;font-weight:650;text-align:right;white-space:nowrap}.price-usd-inline{display:inline-block;margin-left:7px;color:#c5b38d;font-size:11px;font-weight:500;white-space:nowrap}.rate-note{position:relative;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5;text-align:center}.rate-status{position:relative;color:#d8bd7c;font-size:12px;text-align:center;padding:18px 8px}
+    .actions{display:grid;gap:10px;margin:18px 0 22px}.btn{min-height:55px;display:flex;align-items:center;justify-content:center;gap:11px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#1a1916,#11110f);color:var(--text);font-weight:600;font-size:14px;transition:transform .15s ease,border-color .15s ease,background .15s ease}.btn:active{transform:scale(.985)}.btn-primary{color:#17120a;border-color:#e6c478;background:linear-gradient(135deg,#f2d48d,#c69a45);box-shadow:0 7px 24px rgba(197,151,61,.17)}.btn-primary .sub{color:rgba(23,18,10,.72)}.btn .icon{width:20px;height:20px;display:inline-grid;place-items:center;flex:0 0 20px}.btn .copy{display:flex;flex-direction:column;align-items:center;gap:3px}.btn .sub{color:var(--muted);font-size:10px;font-weight:450}.section-title{display:flex;align-items:center;gap:12px;margin:25px 2px 12px;color:var(--gold-bright);font-size:11px;letter-spacing:.2em;text-transform:uppercase}.section-title:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+    .phones{display:grid;gap:8px}.phone{display:flex;justify-content:space-between;align-items:center;padding:14px 15px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(255,255,255,.035);font-size:14px}.phone strong{font-weight:550;letter-spacing:.025em}.phone span{color:var(--gold);font-size:11px}.footer{text-align:center;padding:27px 0 0;color:#817b70;font-size:10px;letter-spacing:.16em}.footer b{color:var(--gold-muted);font-weight:600}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
   </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand-lockup" href="#top" aria-label="MYGOLD — на главную">
-        <span class="logo-frame"><img class="logo" src="assets/mygold-logo.webp" alt="Логотип MYGOLD"></span>
-        <span>
-          <span class="brand-name">MYGOLD</span>
-          <span class="brand-caption">ценность в каждой детали</span>
-        </span>
-      </a>
-      <a class="topbar-link" href="https://instagram.com/mygold_uz" target="_blank" rel="noopener">
-        Instagram <span aria-hidden="true">↗</span>
-      </a>
+  <main class="wrap">
+    <header class="brand">
+      <img class="logo" src="assets/mygold-logo.webp" alt="Официальный логотип MyGold">
+      <div class="eyebrow">Gold buying · Tashkent</div>
+      <p class="tagline">Оценка и скупка золота</p>
     </header>
-
-    <section class="hero" id="top">
-      <div>
-        <div class="eyebrow">Gold buying · Tashkent</div>
-        <h1>Ваши ценности.<br>Наша экспертиза.</h1>
-        <p class="hero-copy">MYGOLD — скупка золота, ювелирных изделий, бриллиантов, серебра, часов и золотых монет в Ташкенте.</p>
-        <div class="hero-note"><span class="dot" aria-hidden="true"></span> Понятная оценка с учётом рыночных котировок</div>
-      </div>
-      <div class="hero-panel">
-        <div class="panel-kicker">MYGOLD · TASHKENT</div>
-        <div class="panel-title">Драгоценное заслуживает внимания.</div>
-        <div class="panel-foot">Ознакомьтесь с актуальными ценами на золото и свяжитесь с нами для уточнения условий оценки.</div>
-      </div>
+    <section class="rate-card" aria-label="Актуальные цены скупки золота по пробам">
+      <div class="section-kicker">Актуальный курс скупки · за 1 грамм</div>
+      <div id="priceList" class="price-list"><div class="rate-status">Загружаем актуальный курс…</div></div>
+      <div class="rate-note">Цены устанавливаются MYGOLD и могут меняться в течение дня.<br><span id="updatedAt">Получаем курс из системы Mygolduz</span></div>
     </section>
-
-    <section aria-labelledby="rates-title">
-      <div class="section-heading">
-        <h2 id="rates-title">Актуальные цены</h2>
-        <p>Стоимость за 1 грамм · в сумах и долларах США</p>
-      </div>
-      <div class="rate-card">
-        <div class="rate-head">
-          <strong>Цена скупки золота по пробам</strong>
-          <span id="priceUpdated">Загружаем актуальные данные…</span>
-        </div>
-        <div class="price-head"><span>Проба</span><span>Цена в сумах</span><span>Эквивалент USD</span></div>
-        <div id="priceList" class="price-list" aria-live="polite">
-          <div class="rate-status">Загружаем прайс и официальный курс Центрального банка…</div>
-        </div>
-        <div class="rate-footer">
-          <span id="exchangeNote">USD/UZS: получаем официальный курс ЦБ Узбекистана…</span>
-          <span><a href="https://cbu.uz/ru/arkhiv-kursov-valyut/" target="_blank" rel="noopener">Источник курса — Центральный банк ↗</a></span>
-        </div>
-        <div class="rate-footer" style="border-top:0;margin-top:0;padding-top:5px">
-          <span>Цены скупки MYGOLD могут меняться. Точную стоимость уточняйте перед сделкой.</span>
-          <span class="refresh" id="refreshState">Автообновление</span>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="services-title">
-      <div class="section-heading" style="margin-top:37px">
-        <h2 id="services-title">Что мы принимаем</h2>
-        <p>Шесть направлений MYGOLD</p>
-      </div>
-      <div class="services">
-        <div class="service"><span class="service-icon" aria-hidden="true">✧</span><strong>Золото</strong><small>Оценка по пробе и весу</small></div>
-        <div class="service"><span class="service-icon" aria-hidden="true">◇</span><strong>Ювелирные изделия</strong><small>Украшения и изделия</small></div>
-        <div class="service"><span class="service-icon" aria-hidden="true">✦</span><strong>Бриллианты</strong><small>Драгоценные камни</small></div>
-        <div class="service"><span class="service-icon" aria-hidden="true">◈</span><strong>Серебро</strong><small>Серебряные изделия</small></div>
-        <div class="service"><span class="service-icon" aria-hidden="true">◷</span><strong>Часы</strong><small>Часы к оценке и выкупу</small></div>
-        <div class="service"><span class="service-icon" aria-hidden="true">◎</span><strong>Золотые монеты</strong><small>Монеты из золота</small></div>
-      </div>
-    </section>
-
-    <section class="contact-strip" aria-label="Контакты MYGOLD">
-      <div class="contact-copy">
-        <h2>Обсудим вашу оценку?</h2>
-        <p>Позвоните нам или напишите в Instagram. Мы подскажем, как обратиться в MYGOLD.</p>
-      </div>
-      <a class="contact-number" href="tel:+998990770091">+998 99 077 00 91</a>
-    </section>
-
-    <nav class="socials" aria-label="Социальные сети и адрес">
-      <a class="social-link instagram" href="https://instagram.com/mygold_uz" target="_blank" rel="noopener">
-        <span aria-hidden="true">◎</span> Instagram · @mygold_uz
-      </a>
-      <a class="social-link" href="https://t.me/Mygold_group" target="_blank" rel="noopener">
-        <span aria-hidden="true">➤</span> Telegram
-      </a>
-      <a class="social-link" href="https://yandex.uz/maps/10335/tashkent/house/bunyodkor_shoh_ko_chasi_15_1/YkAYdAVjSEIOQFprfX54cnxlYA==/?ll=69.223095%2C41.292966&amp;z=21" target="_blank" rel="noopener">
-        <span aria-hidden="true">⌖</span> Бунёдкор, 15/1 · Карта
-      </a>
+    <nav class="actions" aria-label="Основные действия">
+      <a class="btn btn-primary" href="tel:+998505050091"><span class="icon" aria-hidden="true">✦</span><span class="copy">Позвонить для оценки золота<span class="sub">Консультация по скупке</span></span></a>
+      <a class="btn" href="https://t.me/Mygold_group" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">➤</span><span class="copy">Наш Telegram<span class="sub">Новости и актуальная информация</span></span></a>
+      <a class="btn" href="https://instagram.com/mygold_uz" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">◎</span><span class="copy">Наш Instagram<span class="sub">@mygold_uz</span></span></a>
+      <a class="btn" href="https://yandex.uz/maps/10335/tashkent/house/bunyodkor_shoh_ko_chasi_15_1/YkAYdAVjSEIOQFprfX54cnxlYA==/?ll=69.223095%2C41.292966&amp;z=21" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">⌖</span><span class="copy">Мы на карте<span class="sub">Ташкент, улица Бунёдкор, 15/1</span></span></a>
     </nav>
-
-    <footer class="footer">
-      <strong>MYGOLD</strong><br>
-      Ташкент, Чиланзарский район, проспект Бунёдкор, 15/1<br>
-      <a href="tel:+998990770091">+998 99 077 00 91</a> ·
-      <a href="https://instagram.com/mygold_uz" target="_blank" rel="noopener">@mygold_uz</a><br>
-      Ваша ценность — наша забота
-    </footer>
+    <div class="section-title">Связаться с нами</div>
+    <section class="phones" aria-label="Телефоны">
+      <a class="phone" href="tel:+998505050091"><strong>+998 50 505 00 91</strong><span>Позвонить ↗</span></a>
+      <a class="phone" href="tel:+998777129333"><strong>+998 77 712 93 33</strong><span>Позвонить ↗</span></a>
+      <a class="phone" href="tel:+998983031136"><strong>+998 98 303 11 36</strong><span>Позвонить ↗</span></a>
+    </section>
+    <footer class="footer"><b>MYGOLD.UZ</b><br><br>ВАША ЦЕННОСТЬ — НАША ЗАБОТА</footer>
   </main>
-
   <script>
+    // Public Mygolduz API base URL will be set after the backend is published.
     const RATE_API_URL = "https://linen-upright-programmingtool.replit.app/api/gold/price";
     const CBU_USD_API_URL = "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
     const PRICE_ORDER = [375, 585, 750, 816, 999];
@@ -339,13 +51,13 @@
 
     function parseNumber(value) {
       if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
-      return Number(String(value ?? "").replace(/[\s\u00a0]/g, "").replace(",", "."));
+      return Number(String(value ?? "").replace(/[\\s\\u00a0]/g, "").replace(",", "."));
     }
 
     function dateValue(value) {
       if (!value) return 0;
       const text = String(value);
-      const dotted = text.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      const dotted = text.match(/^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/);
       const normalized = dotted ? dotted[3] + "-" + dotted[2] + "-" + dotted[1] : text;
       const stamp = Date.parse(normalized);
       return Number.isNaN(stamp) ? 0 : stamp;
@@ -354,24 +66,20 @@
     function findUsdRate(payload) {
       let records = Array.isArray(payload) ? payload : [payload];
       if (payload && Array.isArray(payload.data)) records = payload.data;
-      records = records.filter(Boolean);
-      const usdRecords = records.filter(item => String(item.Ccy || item.ccy || item.currency || "").toUpperCase() === "USD");
-      if (!usdRecords.length) throw new Error("USD rate not found in Central Bank response");
+      const usdRecords = records.filter(item =>
+        item && String(item.Ccy || item.ccy || item.currency || "").toUpperCase() === "USD"
+      );
+      if (!usdRecords.length) throw new Error("USD rate not found in CBU response");
       usdRecords.sort((a, b) => dateValue(b.Date || b.date) - dateValue(a.Date || a.date));
       const latest = usdRecords[0];
       const rate = parseNumber(latest.Rate ?? latest.rate);
       const nominal = parseNumber(latest.Nominal ?? latest.nominal ?? 1) || 1;
-      if (!(rate > 0) || !(nominal > 0)) throw new Error("Invalid Central Bank rate");
-      return {
-        value: rate / nominal,
-        date: latest.Date || latest.date || null
-      };
+      if (!(rate > 0) || !(nominal > 0)) throw new Error("Invalid CBU rate");
+      return { value: rate / nominal, date: latest.Date || latest.date || null };
     }
 
     function formatUzs(value) {
-      return new Intl.NumberFormat("ru-RU", {
-        maximumFractionDigits: 0
-      }).format(Math.round(value)) + " сум";
+      return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(Math.round(value)) + " сум";
     }
 
     function formatUsd(value) {
@@ -379,12 +87,6 @@
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       }).format(value);
-    }
-
-    function formatDate(value) {
-      if (!value) return "без даты";
-      const parsed = dateValue(value);
-      return parsed ? new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(parsed)) : String(value);
     }
 
     function renderPrices(data, usdRate) {
@@ -398,11 +100,10 @@
         });
 
       priceList.replaceChildren();
-
       if (!rows.length) {
         const empty = document.createElement("div");
         empty.className = "rate-status";
-        empty.textContent = "Актуальные цены пока не опубликованы. Уточните стоимость по телефону MYGOLD.";
+        empty.textContent = "Актуальный курс пока не установлен";
         priceList.appendChild(empty);
       } else {
         rows.forEach(item => {
@@ -410,34 +111,28 @@
           const sourceCurrency = String(item.currency || data.currency || "USD").toUpperCase();
           if (!(rawPrice > 0) || !["USD", "UZS"].includes(sourceCurrency)) return;
 
-          const usdPrice = sourceCurrency === "USD" ? rawPrice : rawPrice / usdRate.value;
-          const uzsPrice = sourceCurrency === "UZS" ? rawPrice : rawPrice * usdRate.value;
-          if (!Number.isFinite(usdPrice) || !Number.isFinite(uzsPrice)) return;
+          const usd = sourceCurrency === "USD" ? rawPrice : rawPrice / usdRate.value;
+          const uzs = sourceCurrency === "UZS" ? rawPrice : rawPrice * usdRate.value;
+          if (!Number.isFinite(usd) || !Number.isFinite(uzs)) return;
 
           const row = document.createElement("div");
           row.className = "price-row";
-
-          const info = document.createElement("div");
-          info.className = "price-info";
-          const purity = document.createElement("span");
+          const purity = document.createElement("div");
           purity.className = "price-purity";
-          purity.textContent = String(item.displayLabel || (item.purity ? item.purity + " проба" : "Золото"));
-          const caption = document.createElement("span");
-          caption.className = "price-caption";
-          caption.textContent = "За 1 грамм";
-          info.append(purity, caption);
+          purity.textContent = String(item.displayLabel || item.purity || "");
+          const note = document.createElement("small");
+          note.textContent = "Проба золота";
+          purity.appendChild(note);
 
-          const values = document.createElement("div");
-          values.className = "price-values";
-          const sum = document.createElement("span");
-          sum.className = "price-uzs";
-          sum.textContent = formatUzs(uzsPrice);
+          const amount = document.createElement("div");
+          amount.className = "price-amount";
+          amount.appendChild(document.createTextNode(formatUzs(uzs)));
           const dollar = document.createElement("span");
-          dollar.className = "price-usd";
-          dollar.textContent = "(≈ " + formatUsd(usdPrice) + ")";
-          values.append(sum, dollar);
+          dollar.className = "price-usd-inline";
+          dollar.textContent = "(≈ " + formatUsd(usd) + ")";
+          amount.appendChild(dollar);
 
-          row.append(info, sum, dollar);
+          row.append(purity, amount);
           priceList.appendChild(row);
         });
       }
@@ -445,19 +140,18 @@
       if (!priceList.children.length) {
         const error = document.createElement("div");
         error.className = "rate-status";
-        error.textContent = "Не удалось определить валюту прайса. Уточните стоимость по телефону MYGOLD.";
+        error.textContent = "Не удалось определить валюту прайса";
         priceList.appendChild(error);
       }
 
       const updated = data.updatedAt ? new Date(data.updatedAt) : null;
-      document.getElementById("priceUpdated").textContent =
-        updated && !Number.isNaN(updated.getTime())
-          ? "Прайс MYGOLD · " + new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short" }).format(updated)
-          : "Прайс MYGOLD";
-      document.getElementById("exchangeNote").textContent =
-        "Официальный курс ЦБ: 1 USD = " + new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(usdRate.value) +
-        " сум · дата курса: " + formatDate(usdRate.date);
-      document.getElementById("refreshState").textContent = "Проверка курса каждые 5 минут";
+      const timeText = updated && !Number.isNaN(updated.getTime())
+        ? "Обновлено: " + new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short" }).format(updated)
+        : "Курс из системы Mygolduz";
+      const rateText = " · ЦБ: 1 USD = " + new Intl.NumberFormat("ru-RU", {
+        maximumFractionDigits: 2
+      }).format(usdRate.value) + " сум";
+      document.getElementById("updatedAt").textContent = timeText + rateText;
     }
 
     async function fetchJson(url) {
@@ -465,7 +159,7 @@
         headers: { "Accept": "application/json" },
         cache: "no-store"
       });
-      if (!response.ok) throw new Error("HTTP " + response.status + " from " + url);
+      if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
     }
 
@@ -475,17 +169,14 @@
           fetchJson(RATE_API_URL),
           fetchJson(CBU_USD_API_URL)
         ]);
-        const usdRate = findUsdRate(results[1]);
-        renderPrices(results[0], usdRate);
+        renderPrices(results[0], findUsdRate(results[1]));
       } catch (error) {
         priceList.replaceChildren();
         const status = document.createElement("div");
         status.className = "rate-status";
-        status.textContent = "Не удалось загрузить прайс или официальный курс ЦБ. Попробуйте обновить страницу или уточните стоимость по телефону +998 99 077 00 91.";
+        status.textContent = "Не удалось загрузить курс. Обновите страницу или уточните стоимость по телефону.";
         priceList.appendChild(status);
-        document.getElementById("priceUpdated").textContent = "Данные временно недоступны";
-        document.getElementById("exchangeNote").textContent = "Курс USD/UZS запрашивается напрямую у Центрального банка Узбекистана.";
-        document.getElementById("refreshState").textContent = "Повторная проверка через 5 минут";
+        document.getElementById("updatedAt").textContent = "Нет связи с системой курса";
       }
     }
 
