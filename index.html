@@ -124,13 +124,14 @@
     .rate-head strong { color: var(--green); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
     .rate-head span { color: var(--muted); font-size: 11px; }
     .price-head {
-      display: grid; grid-template-columns: 1fr auto; gap: 12px;
+      display: grid; grid-template-columns: minmax(72px, .55fr) minmax(0, 1fr) auto; gap: 10px;
       padding: 0 14px 9px; color: #9a9a8e; font-size: 10px; letter-spacing: .11em; text-transform: uppercase;
     }
+    .price-head span:nth-child(2) { text-align: left; }
     .price-head span:last-child { text-align: right; }
     .price-list { display: grid; gap: 7px; }
     .price-row {
-      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 15px;
+      display: grid; grid-template-columns: minmax(72px, .55fr) minmax(0, 1fr) auto; align-items: center; gap: 10px;
       padding: 15px 15px;
       border: 1px solid #eeeae1; border-radius: 13px;
       background: linear-gradient(100deg, #fffefa, #faf8f2);
@@ -138,9 +139,9 @@
     .price-info { min-width: 0; }
     .price-purity { display: block; color: var(--green); font-size: 15px; font-weight: 700; }
     .price-caption { display: block; margin-top: 3px; color: #92958c; font-size: 10px; }
-    .price-values { text-align: right; }
-    .price-uzs { display: block; color: var(--green); font-size: clamp(16px, 2.5vw, 20px); font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .price-usd { display: block; margin-top: 3px; color: #8c8d82; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .price-values { display: contents; }
+    .price-uzs { grid-column: 2; display: block; color: var(--green); font-size: clamp(16px, 2.5vw, 20px); font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: left; }
+    .price-usd { grid-column: 3; display: block; margin: 0; color: #8c8d82; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
     .rate-status { padding: 23px 12px; color: #8a867b; font-size: 13px; text-align: center; line-height: 1.6; }
     .rate-footer {
       display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px 18px;
@@ -213,11 +214,13 @@
       .section-heading p { text-align: left; }
       .rate-card { padding: 23px 13px 15px; border-radius: 18px; }
       .rate-head { align-items: start; flex-direction: column; gap: 5px; }
-      .price-head { padding: 0 9px 8px; font-size: 9px; }
-      .price-row { padding: 13px 10px; gap: 8px; }
-      .price-purity { font-size: 14px; }
-      .price-uzs { font-size: 16px; }
-      .price-usd { font-size: 11px; }
+      .price-head { grid-template-columns: 57px minmax(0, 1fr) auto; padding: 0 9px 8px; gap: 7px; font-size: 9px; }
+      .price-head span:nth-child(2) { text-align: left; }
+      .price-head span:last-child { text-align: right; }
+      .price-row { grid-template-columns: 57px minmax(0, 1fr) auto; padding: 13px 10px; gap: 7px; }
+      .price-purity { font-size: 13px; }
+      .price-uzs { font-size: 14px; }
+      .price-usd { font-size: 10px; }
       .services { gap: 8px; }
       .service { min-height: 95px; padding: 13px; }
       .service strong { font-size: 12px; }
@@ -269,7 +272,7 @@
           <strong>Цена скупки золота по пробам</strong>
           <span id="priceUpdated">Загружаем актуальные данные…</span>
         </div>
-        <div class="price-head"><span>Проба / 1 грамм</span><span>Цена в сумах&nbsp;&nbsp; (USD)</span></div>
+        <div class="price-head"><span>Проба</span><span>Цена в сумах</span><span>Эквивалент USD</span></div>
         <div id="priceList" class="price-list" aria-live="polite">
           <div class="rate-status">Загружаем прайс и официальный курс Центрального банка…</div>
         </div>
@@ -434,7 +437,7 @@
           dollar.textContent = "(≈ " + formatUsd(usdPrice) + ")";
           values.append(sum, dollar);
 
-          row.append(info, values);
+          row.append(info, sum, dollar);
           priceList.appendChild(row);
         });
       }
