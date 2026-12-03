@@ -1,153 +1,113 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f5e9">
-  <meta name="description" content="MYGOLD — актуальные цены скупки золота по пробам за 1 грамм.">
-  <title>MYGOLD — вертикальный курс золота</title>
-  <style>
-    :root{color-scheme:light;--bg:#f8f5e9;--paper:#fffdf7;--ink:#171511;--muted:#777164;--gold:#b88a2d;--line:rgba(184,138,45,.22)}
-    *{box-sizing:border-box}
-    html{min-height:100%;background:var(--bg)}
-    body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 50% -5%,rgba(231,218,176,.28),transparent 48%),linear-gradient(145deg,#fbf8ed 0%,#f7f2df 54%,#f4efdf 100%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-    a{color:inherit;text-decoration:none}
-    .wrap{width:min(100% - 30px,650px);margin:0 auto;padding:24px 0 35px}
-    .brand{text-align:center;padding:5px 0 22px}
-    .logo{display:block;width:min(64vw,220px);height:auto;margin:0 auto 12px;border-radius:16px;filter:drop-shadow(0 8px 20px rgba(213,169,75,.12))}
-    .brand-name{font-family:Georgia,"Times New Roman",serif;font-size:26px;letter-spacing:.15em;color:#171511}
-    .eyebrow{margin-top:9px;color:#a9802c;font-size:10px;letter-spacing:.28em;text-transform:uppercase}
-    .caption{margin:10px 0 0;color:#39352d;font-size:14px}
-    .branch-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 20px}
-    .branch-link{padding:9px 13px;border:1px solid rgba(184,138,45,.25);border-radius:999px;background:rgba(255,253,247,.75);color:#625a49;font-size:11px}
-    .branch-link.active{background:linear-gradient(135deg,#e4c574,#c39a47);border-color:#c49b4b;color:#17130c;font-weight:700}
-    .rate-card{position:relative;overflow:hidden;margin:8px 0 18px;padding:24px 18px 18px;border:1px solid rgba(225,185,99,.36);border-radius:20px;background:linear-gradient(145deg,#fffdf7,#f9f5e8 62%);box-shadow:0 14px 36px rgba(71,57,25,.08),inset 0 1px rgba(255,255,255,.8)}
-    .section-title{margin-bottom:16px;color:#9a741f;font-size:11px;letter-spacing:.19em;text-align:center;text-transform:uppercase}
-    .live{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 14px;color:#596a48;font-size:11px}
-    .dot{width:7px;height:7px;border-radius:50%;background:#82976a;box-shadow:0 0 0 4px rgba(130,151,106,.13)}
-    .prices{display:grid;gap:8px}
-    .price-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid rgba(190,158,84,.28);border-radius:12px;background:linear-gradient(100deg,#fffdf7,#fbf8ed)}
-    .purity{color:#171511;font-size:15px;font-weight:650}
-    .purity small{display:block;margin-top:4px;color:#777164;font-size:10px;font-weight:400}
-    .value{text-align:right;color:#171511;font-size:17px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
-    .usd{display:block;margin-top:3px;color:#766f60;font-size:11px;font-weight:450}
-    .loading{padding:24px 8px;color:#777164;font-size:13px;line-height:1.7;text-align:center}
-    .footnote{margin-top:15px;padding-top:13px;border-top:1px solid var(--line);color:#6e675b;font-size:11px;line-height:1.6;text-align:center}
-    .actions{display:grid;gap:9px;margin:18px 0}
-    .btn{width:100%;min-height:55px;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#fffdf7,#f5f0df);color:#171511;font-size:14px;font-weight:650;text-align:center}
-    .btn.primary{border-color:#d2a744;background:linear-gradient(135deg,#e4bd60,#c69732);color:#17120a}
-    .btn small{display:block;margin-top:4px;color:#6d624e;font-size:10px;font-weight:450}
-    .footer{text-align:center;padding:20px 0 0;color:#827967;font-size:10px;letter-spacing:.15em}
-    .footer strong{color:#9a741f}
-    @media(max-width:420px){.wrap{padding-top:15px}.logo{width:min(58vw,190px)}.rate-card{padding:20px 12px 15px}.price-row{padding:12px 10px}.purity{font-size:14px}.value{font-size:15px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5e9">
+<meta name="description" content="MYGOLD — актуальный курс скупки золота по пробам за 1 грамм.">
+<title>MYGOLD · Gold Price Board</title>
+<style>
+:root{color-scheme:light;--bg:#f8f5e9;--paper:#fffdf7;--ink:#171511;--muted:#776f60;--gold:#ad812b;--gold2:#d5b45e;--line:rgba(173,129,43,.23)}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,122,.2),transparent 34%),radial-gradient(ellipse at 88% 90%,rgba(218,191,122,.16),transparent 38%),linear-gradient(125deg,#fbf8ef 0%,#f6f0df 56%,#f4eedc 100%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.screen{width:100%;height:100%;min-height:0;padding:clamp(24px,3.2vh,46px) clamp(28px,4vw,84px);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(14px,2vh,25px)}
+.header{display:flex;align-items:center;justify-content:space-between;gap:30px;padding-bottom:clamp(14px,2vh,24px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:clamp(16px,2vw,30px);min-width:0}
+.logo{width:clamp(78px,8vw,126px);height:clamp(78px,8vw,126px);display:block;object-fit:contain;border-radius:18px;background:#080807;box-shadow:0 12px 32px rgba(0,0,0,.13)}
+.brand-name{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,4vw,62px);font-weight:700;letter-spacing:.16em;color:#171511;line-height:1}
+.brand-tag{margin-top:10px;color:#91702d;font-size:clamp(10px,.9vw,14px);letter-spacing:.28em;text-transform:uppercase}
+.header-right{text-align:right}
+.kicker{color:#a47a27;font-size:clamp(10px,.9vw,14px);font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.title{margin-top:9px;color:#242017;font-family:Georgia,"Times New Roman",serif;font-size:clamp(23px,2.4vw,38px);font-weight:500}
+.status{display:inline-flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:10px;color:#64764f;font-size:clamp(10px,.85vw,13px)}
+.dot{width:8px;height:8px;border-radius:50%;background:#819768;box-shadow:0 0 0 5px rgba(129,151,104,.13)}
+.table-wrap{flex:1;min-height:0;display:flex;align-items:center}
+.table{width:100%;overflow:hidden;border:1px solid rgba(173,129,43,.3);border-radius:22px;background:rgba(255,253,247,.9);box-shadow:0 22px 60px rgba(71,57,25,.08),inset 0 1px rgba(255,255,255,.85)}
+.table-head,.row{display:grid;grid-template-columns:1fr 1.6fr 1fr;align-items:center;column-gap:24px}
+.table-head{min-height:clamp(54px,7vh,82px);padding:0 clamp(24px,3vw,52px);background:linear-gradient(100deg,#f0e7d0,#faf6e9);border-bottom:1px solid var(--line);color:#79643b;font-size:clamp(11px,.95vw,15px);font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+.table-head span:nth-child(2),.table-head span:nth-child(3){text-align:right}
+.rows{padding:clamp(8px,1.4vh,16px) clamp(24px,3vw,52px)}
+.row{min-height:clamp(70px,10.2vh,116px);border-bottom:1px solid rgba(173,129,43,.15)}
+.row:last-child{border-bottom:0}
+.purity{color:#343027;font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,2.3vw,36px);font-weight:600}
+.purity small{display:block;margin-top:5px;color:#8d8473;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(10px,.78vw,13px);font-weight:400;letter-spacing:.03em}
+.uzs{text-align:right;color:#171511;font-size:clamp(32px,3.3vw,53px);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.usd{text-align:right;color:#776f60;font-size:clamp(20px,1.8vw,29px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.loading{padding:clamp(35px,6vh,70px) 20px;text-align:center;color:#777164;font-size:clamp(16px,1.4vw,22px)}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:clamp(12px,1.5vh,20px);border-top:1px solid var(--line);color:#786f5f;font-size:clamp(10px,.85vw,13px)}
+.footer strong{color:#8f6b25;font-weight:750;letter-spacing:.16em}
+@media(max-aspect-ratio:1/1){html,body{height:auto;min-height:100%;overflow:auto}.screen{min-height:100vh;height:auto;padding:20px 15px}.header{align-items:flex-start;flex-direction:column}.header-right{text-align:left}.table-head,.row{grid-template-columns:.65fr 1.4fr .85fr;column-gap:8px}.table-head{padding:0 12px;font-size:8px;letter-spacing:.05em}.rows{padding:5px 12px}.row{min-height:72px}.purity{font-size:16px}.uzs{font-size:clamp(17px,4vw,22px)}.usd{font-size:clamp(12px,3vw,16px)}.footer{align-items:flex-start;flex-direction:column;gap:7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="brand">
-      <a href="https://mygoldgroup.uz/" aria-label="MYGOLD — главная"><img class="logo" src="https://raw.githubusercontent.com/karimovabush-oss/mygold-landing/main/assets/mygold-logo.webp" alt="MYGOLD"></a>
-      <div class="brand-name">MYGOLD</div>
-      <div class="eyebrow">Gold buying · Tashkent</div>
-      <p class="caption">Актуальный курс скупки золота</p>
-    </header>
+<main class="screen">
+  <header class="header">
+    <div class="brand">
+      <img class="logo" src="https://raw.githubusercontent.com/karimovabush-oss/mygold-landing/main/assets/mygold-logo.webp" alt="MYGOLD">
+      <div><div class="brand-name">MYGOLD</div><div class="brand-tag">Gold buying · Tashkent</div></div>
+    </div>
+    <div class="header-right">
+      <div class="kicker">MYGOLD · OFFICIAL PRICE</div>
+      <div class="title">Актуальный курс скупки золота</div>
+      <div class="status"><span class="dot"></span><span id="status">Загрузка актуального курса…</span></div>
+    </div>
+  </header>
 
-    <nav class="branch-nav" aria-label="Сайты филиалов MYGOLD">
-      <a class="branch-link" href="https://mygoldgroup.uz/">MYGOLD 1</a>
-      <a class="branch-link" href="https://mygoldgroup.uz/mygold-2/">MYGOLD 2</a>
-      <a class="branch-link" href="https://mygoldgroup.uz/mygold-3/">MYGOLD 3</a>
-      <a class="branch-link" href="https://mygoldgroup.uz/mygold-4/">MYGOLD 4</a>
-    </nav>
+  <section class="table-wrap" aria-label="Курс скупки золота за один грамм">
+    <div class="table">
+      <div class="table-head"><span>Проба золота</span><span>Цена за 1 грамм · UZS</span><span>Эквивалент · USD</span></div>
+      <div class="rows" id="rows"><div class="loading">Загружаем актуальные цены MYGOLD…</div></div>
+    </div>
+  </section>
 
-    <section class="rate-card" aria-label="Курс скупки золота за 1 грамм">
-      <div class="section-title">Актуальный курс скупки · за 1 грамм</div>
-      <div class="live"><span class="dot"></span><span id="status">Подключаем актуальный прайс…</span></div>
-      <div class="prices" id="prices"><div class="loading">Загружаем актуальные цены MYGOLD…</div></div>
-      <div class="footnote">
-        <div>Цены устанавливаются MYGOLD и могут меняться в течение дня.</div>
-        <div id="updated">Ожидаем данные системы MYGOLD</div>
-        <div id="fx"></div>
-      </div>
-    </section>
+  <footer class="footer">
+    <span id="updated">Цены обновляются автоматически из системы MYGOLD</span>
+    <span id="fx">Цены могут меняться в течение дня</span>
+    <strong>MYGOLD.UZ</strong>
+  </footer>
+</main>
 
-    <nav class="actions" aria-label="Связь с MYGOLD">
-      <a class="btn primary" href="https://t.me/Mygolduzbot" target="_blank" rel="noopener">➤ Открыть Telegram-бот<small>@Mygolduzbot · предварительный расчёт</small></a>
-      <a class="btn" href="https://t.me/Mygold_group" target="_blank" rel="noopener">➤ Наш Telegram<small>Новости и актуальная информация</small></a>
-      <a class="btn" href="https://instagram.com/mygold_uz" target="_blank" rel="noopener">◎ Наш Instagram<small>@mygold_uz</small></a>
-      <a class="btn" href="https://mygoldgroup.uz/">← На основной сайт MYGOLD 1</a>
-    </nav>
-
-    <footer class="footer"><strong>MYGOLD.UZ</strong><br><br>ВАША ЦЕННОСТЬ — НАША ЗАБОТА</footer>
-  </main>
-
-  <script>
-    const PRICE_API = "https://linen-upright-programmingtool.replit.app/api/gold/price";
-    const CBU_API = "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
-    const ORDER = [375,585,750,816,999];
-    const list = document.getElementById("prices");
-    const status = document.getElementById("status");
-    const updated = document.getElementById("updated");
-    const fxLine = document.getElementById("fx");
-
-    function num(v){
-      if(typeof v==="number") return Number.isFinite(v)?v:NaN;
-      return Number(String(v??"").replace(/[\s\u00a0]/g,"").replace(",","."));
-    }
-    function dateNum(v){
-      if(!v)return 0;
-      const m=String(v).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-      const d=m?m[3]+"-"+m[2]+"-"+m[1]:String(v);
-      const n=Date.parse(d);return Number.isNaN(n)?0:n;
-    }
-    function usdRate(payload){
-      const rows=Array.isArray(payload)?payload:Array.isArray(payload?.data)?payload.data:[payload];
-      const usd=rows.filter(x=>x&&String(x.Ccy||x.ccy||"").toUpperCase()==="USD");
-      if(!usd.length)throw new Error("USD rate missing");
-      usd.sort((a,b)=>dateNum(b.Date||b.date)-dateNum(a.Date||a.date));
-      const rate=num(usd[0].Rate??usd[0].rate);
-      const nominal=num(usd[0].Nominal??usd[0].nominal??1)||1;
-      if(!(rate>0)||!(nominal>0))throw new Error("Invalid USD rate");
-      return rate/nominal;
-    }
-    const sum=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n)+" сум";
-    const dollar=n=>"≈ $"+new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
-    function showFailure(message){
-      status.textContent="Не удалось обновить курс";
-      list.replaceChildren();
-      const el=document.createElement("div");el.className="loading";el.textContent=message;
-      list.appendChild(el);
-      updated.textContent="Источник: система MYGOLD";
-      fxLine.textContent="";
-    }
-    async function json(url){
-      const res=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});
-      if(!res.ok)throw new Error("HTTP "+res.status);
-      return res.json();
-    }
-    async function load(){
-      try{
-        const [data,fxData]=await Promise.all([json(PRICE_API+"?_="+Date.now()),json(CBU_API+"?_="+Date.now())]);
-        const fx=usdRate(fxData);
-        const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&x.buyPricePerGram!=null)
-          .sort((a,b)=>{const x=ORDER.indexOf(Number(a.purity)),y=ORDER.indexOf(Number(b.purity));return(x<0?999:x)-(y<0?999:y)});
-        list.replaceChildren();let count=0;
-        rows.forEach(item=>{
-          const raw=num(item.buyPricePerGram),currency=String(item.currency||data.currency||"USD").toUpperCase();
-          if(!(raw>0)||!["USD","UZS"].includes(currency))return;
-          const uzs=Math.round((currency==="USD"?raw*fx:raw)/1000)*1000;
-          const row=document.createElement("div");row.className="price-row";
-          const p=document.createElement("div");p.className="purity";p.textContent=String(item.displayLabel||item.purity||"");
-          const sub=document.createElement("small");sub.textContent="Цена за 1 грамм";p.appendChild(sub);
-          const v=document.createElement("div");v.className="value";v.appendChild(document.createTextNode(sum(uzs)));
-          const usd=document.createElement("span");usd.className="usd";usd.textContent=dollar(uzs/fx);v.appendChild(usd);
-          row.append(p,v);list.appendChild(row);count++;
-        });
-        if(!count)throw new Error("No configured prices");
-        status.textContent="Курс успешно загружен";
-        updated.textContent="Обновлено: "+(data.updatedAt?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(data.updatedAt)):"время не указано");
-        fxLine.textContent="Пересчёт по курсу ЦБ: 1 USD = "+new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(fx)+" сум";
-      }catch(e){showFailure("Не удалось получить актуальные цены. Попробуйте обновить страницу или свяжитесь с MYGOLD.");}
-    }
-    load();window.setInterval(load,60000);
-  </script>
+<script>
+const PRICE_API="https://linen-upright-programmingtool.replit.app/api/gold/price";
+const CBU_API="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
+const ORDER=[375,585,750,816,999];
+const rowsEl=document.getElementById("rows");
+const statusEl=document.getElementById("status");
+const updatedEl=document.getElementById("updated");
+const fxEl=document.getElementById("fx");
+function num(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\s\u00a0]/g,"").replace(",","."))}
+function dateNum(v){if(!v)return 0;const m=String(v).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);const s=m?m[3]+"-"+m[2]+"-"+m[1]:String(v);const n=Date.parse(s);return Number.isNaN(n)?0:n}
+function getFx(payload){const a=Array.isArray(payload)?payload:Array.isArray(payload?.data)?payload.data:[payload];const usd=a.filter(x=>x&&String(x.Ccy||x.ccy||"").toUpperCase()==="USD");if(!usd.length)throw Error("USD rate not found");usd.sort((x,y)=>dateNum(y.Date||y.date)-dateNum(x.Date||x.date));const rate=num(usd[0].Rate??usd[0].rate),nominal=num(usd[0].Nominal??usd[0].nominal??1)||1;if(!(rate>0)||!(nominal>0))throw Error("Invalid USD rate");return rate/nominal}
+const formatUzs=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n)+" сум";
+const formatUsd=n=>"≈ $"+new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+async function getJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
+function showError(){statusEl.textContent="Нет связи с системой курса";rowsEl.replaceChildren();const p=document.createElement("div");p.className="loading";p.textContent="Актуальный курс временно недоступен";rowsEl.appendChild(p);updatedEl.textContent="Ожидаем восстановления связи с системой MYGOLD";fxEl.textContent="";}
+async function load(){
+  try{
+    const [data,fxData]=await Promise.all([getJson(PRICE_API+"?_="+Date.now()),getJson(CBU_API+"?_="+Date.now())]);
+    const fx=getFx(fxData);
+    const prices=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&x.buyPricePerGram!=null).sort((a,b)=>{const i=ORDER.indexOf(Number(a.purity)),j=ORDER.indexOf(Number(b.purity));return(i<0?999:i)-(j<0?999:j)});
+    rowsEl.replaceChildren();let count=0;
+    prices.forEach(item=>{
+      const raw=num(item.buyPricePerGram),currency=String(item.currency||data.currency||"USD").toUpperCase();
+      if(!(raw>0)||!["USD","UZS"].includes(currency))return;
+      const uzs=Math.round((currency==="USD"?raw*fx:raw)/1000)*1000;
+      const row=document.createElement("div");row.className="row";
+      const purity=document.createElement("div");purity.className="purity";purity.textContent=String(item.displayLabel||item.purity||"");
+      const small=document.createElement("small");small.textContent="за 1 грамм";purity.appendChild(small);
+      const sum=document.createElement("div");sum.className="uzs";sum.textContent=formatUzs(uzs);
+      const usd=document.createElement("div");usd.className="usd";usd.textContent=formatUsd(uzs/fx);
+      row.append(purity,sum,usd);rowsEl.appendChild(row);count++;
+    });
+    if(!count)throw Error("No active prices");
+    statusEl.textContent="Курс обновлён";
+    updatedEl.textContent="Обновлено: "+(data.updatedAt?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(data.updatedAt)):"время не указано");
+    fxEl.textContent="Курс ЦБ: 1 USD = "+new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(fx)+" сум · автообновление каждую минуту";
+  }catch(e){showError();}
+}
+load();window.setInterval(load,60000);
+</script>
 </body>
 </html>
