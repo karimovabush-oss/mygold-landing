@@ -151,7 +151,7 @@ async function hasRateLoad(){
     const [data,fxData]=await Promise.all([hasRateJson(hasRateAPI+"?_="+Date.now()),hasRateJson(hasRateCBU+"?_="+Date.now())]);
     const fx=hasRateFx(fxData);
     const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&x.buyPricePerGram!=null).sort((a,b)=>{
-      const i=hasRateORDER.indexOf(Number(a.purity)),j=hasRateORDER.indexOf(Number(b.purity));
+      const i=hasRateORDER.indexOf(Number(a.purity)===816?916:Number(a.purity)),j=hasRateORDER.indexOf(Number(b.purity)===816?916:Number(b.purity));
       return(i<0?999:i)-(j<0?999:j)
     });
     hasRateList.replaceChildren();
@@ -161,7 +161,7 @@ async function hasRateLoad(){
       if(!price)return;
       const row=document.createElement("div");row.className="rate-row";
       const purity=document.createElement("div");purity.className="rate-purity";
-      purity.textContent=String(item.displayLabel||item.purity||"");
+      purity.textContent=String(Number(item.purity)===816||String(item.displayLabel||"").trim()==="816"?"916":(item.displayLabel||item.purity||""));
       const small=document.createElement("small");small.textContent="за 1 грамм";purity.appendChild(small);
       const value=document.createElement("div");value.className="rate-value"+(price.isRange?" range":"");
       value.textContent=price.uzs;
