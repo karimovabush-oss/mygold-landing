@@ -63,7 +63,7 @@ const branchRateORDER=[375,585,750,816,999];
 const branchRateList=document.getElementById("prices");
 const branchRateStatus=document.getElementById("status");
 const branchRateUpdated=document.getElementById("updated");
-function branchRateNum(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\\s\\u00a0]/g,"").replace(",", "."))}
+function branchRateNum(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\s\u00a0]/g,"").replace(",", "."))}
 function branchRateDate(v){if(!v)return 0;const a=String(v).split(".");const s=a.length===3?a[2]+"-"+a[1]+"-"+a[0]:String(v);const t=Date.parse(s);return Number.isNaN(t)?0:t}
 function branchRateFx(payload){const a=Array.isArray(payload)?payload:Array.isArray(payload?.data)?payload.data:[payload];const usd=a.filter(x=>x&&String(x.Ccy||x.ccy||"").toUpperCase()==="USD");if(!usd.length)throw Error("USD rate unavailable");usd.sort((x,y)=>branchRateDate(y.Date||y.date)-branchRateDate(x.Date||x.date));const rate=branchRateNum(usd[0].Rate??usd[0].rate),nominal=branchRateNum(usd[0].Nominal??usd[0].nominal??1)||1;if(!(rate>0)||!(nominal>0))throw Error("Invalid USD rate");return rate/nominal}
 async function branchRateJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
