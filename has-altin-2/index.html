@@ -47,6 +47,20 @@ h1{margin:13px 0 8px;font-size:clamp(34px,5vw,54px);letter-spacing:.04em}
 .footer strong{color:var(--gold2);font-size:12px}
 @media(max-width:600px){.wrap{width:min(100% - 26px,560px);padding-top:15px}.logo-frame{width:min(66vw,205px);height:auto}.branch-nav{margin:17px 0 22px}.panel{padding:21px 16px;border-radius:18px}.panel-head h2{font-size:24px}.phone{font-size:16px}.intro p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+.rate-card{width:100%;margin:20px auto 22px;padding:22px 17px 17px;border:1px solid rgba(225,185,99,.36);border-radius:19px;background:linear-gradient(145deg,#fffdf7,#f9f5e8);box-shadow:0 14px 36px rgba(71,57,25,.08)}
+.rate-title{margin-bottom:14px;color:#9a741f;font-size:11px;font-weight:750;letter-spacing:.18em;text-align:center;text-transform:uppercase}
+.rate-live{margin:0 0 13px;text-align:center;color:#5a6b49;font-size:11px}
+.rate-list{display:grid;gap:8px}
+.rate-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(190,158,84,.28);border-radius:11px;background:linear-gradient(100deg,#fffdf7,#fbf8ed)}
+.rate-purity{font-size:15px;font-weight:650}
+.rate-purity small{display:block;margin-top:4px;color:#777164;font-size:10px;font-weight:400}
+.rate-value{text-align:right;font-size:17px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rate-usd{display:block;margin-top:3px;color:#766f60;font-size:11px;font-weight:450}
+.rate-loading{padding:22px 8px;text-align:center;color:#777164;font-size:13px;line-height:1.65}
+.rate-footnote{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:#6e675b;text-align:center;font-size:10px;line-height:1.6}
+@media(max-width:420px){.rate-card{padding:19px 12px 14px}.rate-row{padding:12px 10px}.rate-purity{font-size:14px}.rate-value{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -64,6 +78,16 @@ h1{margin:13px 0 8px;font-size:clamp(34px,5vw,54px);letter-spacing:.04em}
 <section class="intro">
   <h2>Свяжитесь с нашим филиалом</h2>
   <p>Позвоните сотрудникам HAS ALTIN 2 или воспользуйтесь Telegram-ботом MYGOLD для предварительного расчёта.</p>
+</section>
+
+<section class="rate-card" aria-label="Актуальный курс скупки золота">
+  <div class="rate-title">Актуальный курс скупки · за 1 грамм</div>
+  <div class="rate-live" id="haRateStatus">Загружаем актуальный курс…</div>
+  <div id="haRatePrices" class="rate-list"><div class="rate-loading">Получаем цены MYGOLD…</div></div>
+  <div class="rate-footnote">
+    <div>Курс скупки MYGOLD · цены могут меняться в течение дня.</div>
+    <div id="haRateUpdated">Ожидаем обновление</div>
+  </div>
 </section>
 <section class="panel" aria-label="Контакты HAS ALTIN 2">
   <div class="panel-head">
@@ -85,5 +109,51 @@ h1{margin:13px 0 8px;font-size:clamp(34px,5vw,54px);letter-spacing:.04em}
 </section>
 <footer class="footer"><strong>HAS ALTIN</strong><br><br>ВАША ЦЕННОСТЬ — НАША ЗАБОТА</footer>
 </main>
+
+<script>
+const HA_RATE_API="https://linen-upright-programmingtool.replit.app/api/gold/price";
+const HA_CBU_API="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
+const HA_RATE_ORDER=[375,585,750,816,999];
+const haRateList=document.getElementById("haRatePrices");
+const haRateStatus=document.getElementById("haRateStatus");
+const haRateUpdated=document.getElementById("haRateUpdated");
+function haNum(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\\s\\u00a0]/g,"").replace(",", "."))}
+function haDateNum(v){if(!v)return 0;const m=String(v).match(/^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/);const s=m?m[3]+"-"+m[2]+"-"+m[1]:String(v);const t=Date.parse(s);return Number.isNaN(t)?0:t}
+function haGetFx(p){const a=Array.isArray(p)?p:Array.isArray(p?.data)?p.data:[p];const u=a.filter(x=>x&&String(x.Ccy||x.ccy||"").toUpperCase()==="USD");if(!u.length)throw Error("USD missing");u.sort((x,y)=>haDateNum(y.Date||y.date)-haDateNum(x.Date||x.date));const r=haNum(u[0].Rate??u[0].rate),n=haNum(u[0].Nominal??u[0].nominal??1)||1;if(!(r>0))throw Error("bad USD");return r/n}
+async function haJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
+async function haLoadRate(){try{
+  const [data,fxData]=await Promise.all([haJson(HA_RATE_API+"?_="+Date.now()),haJson(HA_CBU_API+"?_="+Date.now())]);
+  const fx=haGetFx(fxData);
+  const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&x.buyPricePerGram!=null).sort((a,b)=>{
+    const i=HA_RATE_ORDER.indexOf(Number(a.purity)),j=HA_RATE_ORDER.indexOf(Number(b.purity));
+    return(i<0?999:i)-(j<0?999:j)
+  });
+  haRateList.replaceChildren();
+  let count=0;
+  rows.forEach(x=>{
+    const raw=haNum(x.buyPricePerGram),cur=String(x.currency||data.currency||"USD").toUpperCase();
+    if(!(raw>0)||!["USD","UZS"].includes(cur))return;
+    const uzs=Math.round((cur==="USD"?raw*fx:raw)/1000)*1000;
+    const row=document.createElement("div");row.className="rate-row";
+    const p=document.createElement("div");p.className="rate-purity";p.textContent=String(x.displayLabel||x.purity||"");
+    const small=document.createElement("small");small.textContent="за 1 грамм";p.appendChild(small);
+    const v=document.createElement("div");v.className="rate-value";
+    v.textContent=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(uzs)+" сум";
+    const usd=document.createElement("span");usd.className="rate-usd";usd.textContent="≈ $"+(uzs/fx).toFixed(2);
+    v.appendChild(usd);row.append(p,v);haRateList.appendChild(row);count++;
+  });
+  if(!count)throw Error("no configured prices");
+  haRateStatus.textContent="Курс загружен · автообновление включено";
+  haRateUpdated.textContent="Обновлено: "+(data.updatedAt?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(data.updatedAt)):"время не указано");
+}catch(e){
+  haRateStatus.textContent="Курс временно недоступен";
+  haRateList.replaceChildren();
+  const el=document.createElement("div");el.className="rate-loading";
+  el.textContent="Не удалось загрузить курс. Попробуйте обновить страницу или уточните стоимость в MYGOLD.";
+  haRateList.appendChild(el);haRateUpdated.textContent="Нет связи с прайсом MYGOLD";
+}}
+haLoadRate();window.setInterval(haLoadRate,60000);
+</script>
+
 </body>
 </html>
