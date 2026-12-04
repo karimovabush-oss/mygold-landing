@@ -72,23 +72,10 @@ const branchRateFormatNumber=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDi
 const branchRateFormatUSD=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 function branchRateConvert(raw,currency,fx){const amount=currency==="USD"?raw*fx:raw;const uzs=Math.round(amount/1000)*1000;return {uzs,usd:uzs/fx}}
 function branchRatePriceText(item,data,fx){
-  const purity=Number(item.purity);
   const currency=String(item.currency||data.currency||"USD").toUpperCase();
   if(!["USD","UZS"].includes(currency))return null;
   const buy=branchRateNum(item.buyPricePerGram);
   if(!(buy>0))return null;
-  const sell=branchRateNum(item.sellPricePerGram);
-  const jewelry=purity>=375&&purity<=750;
-  const hasRange=jewelry&&sell>0;
-  if(hasRange){
-    const lower=branchRateConvert(Math.min(buy,sell),currency,fx);
-    const upper=branchRateConvert(Math.max(buy,sell),currency,fx);
-    return {
-      isRange:true,
-      uzs:branchRateFormatNumber(lower.uzs)+" – "+branchRateFormatNumber(upper.uzs)+" сум",
-      usd:"≈ $"+branchRateFormatUSD(lower.usd)+" – $"+branchRateFormatUSD(upper.usd)
-    };
-  }
   const single=branchRateConvert(buy,currency,fx);
   return {isRange:false,uzs:branchRateFormatNumber(single.uzs)+" сум",usd:"≈ $"+branchRateFormatUSD(single.usd)};
 }

@@ -84,18 +84,11 @@ const fmtUsd=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFr
 async function getJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
 function convert(raw,currency,fx){const value=currency==="USD"?raw*fx:raw;const uzs=Math.round(value/1000)*1000;return {uzs,usd:uzs/fx}}
 function priceText(item,data,fx){
- const purity=Number(item.purity),currency=String(item.currency||data.currency||"USD").toUpperCase();
- if(!["USD","UZS"].includes(currency))return null;
- const buy=num(item.buyPricePerGram);if(!(buy>0))return null;
- const sell=num(item.sellPricePerGram);
- const isJewelry=purity>=375&&purity<=750;
- const hasRange=isJewelry&&sell>0;
- if(hasRange){
-  const lo=convert(Math.min(buy,sell),currency,fx),hi=convert(Math.max(buy,sell),currency,fx);
-  return {range:true,uzs:fmtNum(lo.uzs)+" – "+fmtNum(hi.uzs)+" сум",usd:"≈ $"+fmtUsd(lo.usd)+" – $"+fmtUsd(hi.usd)};
- }
- const one=convert(buy,currency,fx);
- return {range:false,uzs:fmtNum(one.uzs)+" сум",usd:"≈ $"+fmtUsd(one.usd)};
+  const currency=String(item.currency||data.currency||"USD").toUpperCase();
+  if(!["USD","UZS"].includes(currency))return null;
+  const buy=num(item.buyPricePerGram);if(!(buy>0))return null;
+  const one=convert(buy,currency,fx);
+  return {range:false,uzs:fmtNum(one.uzs)+" сум",usd:"≈ $"+fmtUsd(one.usd)};
 }
 function showError(){statusEl.textContent="Нет связи с системой курса";rowsEl.replaceChildren();const p=document.createElement("div");p.className="loading";p.textContent="Актуальный курс временно недоступен";rowsEl.appendChild(p);updatedEl.textContent="Ожидаем восстановления связи с системой MYGOLD";fxEl.textContent=""}
 async function load(){
@@ -119,7 +112,11 @@ async function load(){
   fxEl.textContent="Курс ЦБ: 1 USD = "+new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(fx)+" сум · автообновление каждую минуту";
  }catch(e){showError()}
 }
-load();window.setInterval(load,60000);
+if(location.hostname==="mygold-rates.onrender.com"){
+  location.replace("https://mygoldgroup.uz/rates/");
+ }else{
+  load();window.setInterval(load,60000);
+ }
 </script>
 </body>
 </html>

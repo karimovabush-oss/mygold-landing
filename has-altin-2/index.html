@@ -126,23 +126,10 @@ const hasRateFormatNumber=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigit
 const hasRateFormatUSD=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 function hasRateConvert(raw,currency,fx){const amount=currency==="USD"?raw*fx:raw;const uzs=Math.round(amount/1000)*1000;return {uzs,usd:uzs/fx}}
 function hasRatePriceText(item,data,fx){
-  const purity=Number(item.purity);
   const currency=String(item.currency||data.currency||"USD").toUpperCase();
   if(!["USD","UZS"].includes(currency))return null;
   const buy=hasRateNum(item.buyPricePerGram);
   if(!(buy>0))return null;
-  const sell=hasRateNum(item.sellPricePerGram);
-  const jewelry=purity>=375&&purity<=750;
-  const hasRange=jewelry&&sell>0;
-  if(hasRange){
-    const lower=hasRateConvert(Math.min(buy,sell),currency,fx);
-    const upper=hasRateConvert(Math.max(buy,sell),currency,fx);
-    return {
-      isRange:true,
-      uzs:hasRateFormatNumber(lower.uzs)+" – "+hasRateFormatNumber(upper.uzs)+" сум",
-      usd:"≈ $"+hasRateFormatUSD(lower.usd)+" – $"+hasRateFormatUSD(upper.usd)
-    };
-  }
   const single=hasRateConvert(buy,currency,fx);
   return {isRange:false,uzs:hasRateFormatNumber(single.uzs)+" сум",usd:"≈ $"+hasRateFormatUSD(single.usd)};
 }

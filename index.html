@@ -258,23 +258,10 @@ const homeRateFormatNumber=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigi
 const homeRateFormatUSD=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 function homeRateConvert(raw,currency,fx){const amount=currency==="USD"?raw*fx:raw;const uzs=Math.round(amount/1000)*1000;return {uzs,usd:uzs/fx}}
 function homeRatePriceText(item,data,fx){
-  const purity=Number(item.purity);
   const currency=String(item.currency||data.currency||"USD").toUpperCase();
   if(!["USD","UZS"].includes(currency))return null;
   const buy=homeRateNum(item.buyPricePerGram);
   if(!(buy>0))return null;
-  const sell=homeRateNum(item.sellPricePerGram);
-  const jewelry=purity>=375&&purity<=750;
-  const hasRange=jewelry&&sell>0;
-  if(hasRange){
-    const lower=homeRateConvert(Math.min(buy,sell),currency,fx);
-    const upper=homeRateConvert(Math.max(buy,sell),currency,fx);
-    return {
-      isRange:true,
-      uzs:homeRateFormatNumber(lower.uzs)+" – "+homeRateFormatNumber(upper.uzs)+" сум",
-      usd:"≈ $"+homeRateFormatUSD(lower.usd)+" – $"+homeRateFormatUSD(upper.usd)
-    };
-  }
   const single=homeRateConvert(buy,currency,fx);
   return {isRange:false,uzs:homeRateFormatNumber(single.uzs)+" сум",usd:"≈ $"+homeRateFormatUSD(single.usd)};
 }
