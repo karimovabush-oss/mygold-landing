@@ -54,6 +54,34 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 #widget_three_days_charts{margin:0 0 20px 0;width:100%;max-width:100%;min-width:0}
 
 .kitco-caption{display:flex;justify-content:space-between;gap:12px;padding-top:clamp(10px,1.3vh,18px);border-top:1px solid var(--line);color:#776f60;font-size:clamp(9px,.72vw,12px);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+/* TV typography and spacing refinement */
+.header{
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:clamp(10px,1.1vh,16px);
+  padding-bottom:clamp(10px,1.2vh,16px)
+}
+.brand{width:100%;gap:clamp(14px,1.4vw,22px)}
+.logo{width:clamp(70px,5.4vw,94px);height:clamp(70px,5.4vw,94px)}
+.brand-name{font-size:clamp(28px,2.8vw,45px);letter-spacing:.12em}
+.brand-tag{margin-top:6px;font-size:clamp(9px,.68vw,12px);letter-spacing:.2em}
+.header-right{width:100%;text-align:left}
+.kicker{font-size:clamp(9px,.68vw,12px);letter-spacing:.16em}
+.title{margin-top:5px;font-family:'Lexend',sans-serif;font-size:clamp(18px,1.55vw,25px);font-weight:500;line-height:1.2}
+.status{justify-content:flex-start;margin-top:6px;font-family:'Lexend',sans-serif}
+.table-head,.row{grid-template-columns:.72fr 1.55fr 1fr;column-gap:clamp(8px,.7vw,12px)}
+.table-head{min-height:clamp(48px,5.5vh,66px);padding:0 clamp(14px,1.3vw,22px);font-size:clamp(9px,.68vw,12px);letter-spacing:.1em}
+.rows{padding:4px clamp(14px,1.3vw,22px)}
+.row{min-height:clamp(68px,8vh,84px)}
+.purity{font-size:clamp(21px,1.8vw,29px);font-weight:600;white-space:nowrap}
+.purity small{font-size:clamp(9px,.66vw,11px)}
+.uzs{text-align:right;font-size:clamp(18px,1.65vw,27px);font-weight:650;letter-spacing:-.025em;white-space:nowrap}
+.usd{text-align:right;font-size:clamp(14px,1.25vw,20px);font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.uzs.range{font-size:clamp(15px,1.35vw,22px);line-height:1.1;white-space:nowrap}
+.usd.range{font-size:clamp(13px,1.05vw,17px);line-height:1.15;white-space:nowrap}
+.footer{gap:8px;font-size:clamp(8px,.62vw,11px);flex-wrap:wrap}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
