@@ -43,17 +43,25 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 @media(max-aspect-ratio:1/1){.uzs.range{font-size:clamp(14px,3.3vw,19px)}.usd.range{font-size:clamp(11px,2.7vw,14px)}}
 .table-head,.purity,.purity small,.uzs,.usd{font-family:'Lexend',sans-serif}
 
-.kitco-panel{grid-column:2;grid-row:1 / 4;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(12px,1.7vh,24px);padding:clamp(18px,2vw,34px);border:1px solid rgba(173,129,43,.3);border-radius:22px;background:rgba(255,253,247,.82);box-shadow:0 22px 60px rgba(71,57,25,.08),inset 0 1px rgba(255,255,255,.85)}
-.kitco-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:clamp(12px,1.5vh,20px);border-bottom:1px solid var(--line)}
-.kitco-brand{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,2.8vw,46px);font-weight:700;letter-spacing:.12em;color:#27231b}
-.kitco-subtitle{margin-top:6px;color:#92702c;font-size:clamp(10px,.8vw,13px);font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-.kitco-live{display:inline-flex;align-items:center;gap:8px;color:#66784f;font-size:clamp(10px,.8vw,13px);font-weight:700;letter-spacing:.1em;white-space:nowrap}
-.kitco-live:before{content:"";width:8px;height:8px;display:block;border-radius:50%;background:#819768;box-shadow:0 0 0 5px rgba(129,151,104,.13)}
-.kitco-chart{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;padding:clamp(6px,1vw,16px);overflow:auto}
-.widget-wrapper{margin:0 auto;width:100%;max-width:100%;display:flex;justify-content:center;align-items:flex-start}
-#widget_three_days_charts{margin:0 0 20px 0;width:100%;max-width:100%;min-width:0}
-
-.kitco-caption{display:flex;justify-content:space-between;gap:12px;padding-top:clamp(10px,1.3vh,18px);border-top:1px solid var(--line);color:#776f60;font-size:clamp(9px,.72vw,12px);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.xaus-panel{grid-column:2;grid-row:1 / 4;min-width:0;min-height:0;display:flex;flex-direction:column;gap:clamp(12px,1.35vh,20px);padding:clamp(16px,1.7vw,28px);border:1px solid rgba(173,129,43,.3);border-radius:22px;background:rgba(255,253,247,.88);box-shadow:0 22px 60px rgba(71,57,25,.08),inset 0 1px rgba(255,255,255,.85)}
+.xaus-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:clamp(10px,1.2vh,16px);border-bottom:1px solid var(--line)}
+.xaus-brand{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,2.8vw,46px);font-weight:700;letter-spacing:.12em;color:#27231b}
+.xaus-subtitle{margin-top:6px;color:#92702c;font-size:clamp(10px,.8vw,13px);font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.xaus-state{display:inline-flex;align-items:center;gap:8px;color:#66784f;font-family:Lexend,sans-serif;font-size:clamp(9px,.75vw,12px);font-weight:600;white-space:nowrap}
+.xaus-state-dot{width:8px;height:8px;flex:0 0 auto;border-radius:50%;background:#819768;box-shadow:0 0 0 5px rgba(129,151,104,.13)}
+.xaus-state.stale{color:#a16a2a}.xaus-state.stale .xaus-state-dot{background:#c48a36;box-shadow:0 0 0 5px rgba(196,138,54,.13)}
+.xaus-state.error{color:#a4483f}.xaus-state.error .xaus-state-dot{background:#b94c43;box-shadow:0 0 0 5px rgba(185,76,67,.13)}
+.xaus-quote{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:clamp(6px,.7vh,12px) 2px}
+.xaus-quote-label{color:#8b7b5d;font-family:Lexend,sans-serif;font-size:clamp(9px,.72vw,12px);font-weight:650;letter-spacing:.12em}
+.xaus-spot-price{margin-top:5px;color:#1d1b16;font-family:Lexend,sans-serif;font-size:clamp(34px,3.3vw,54px);font-weight:700;letter-spacing:-.045em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xaus-quote-unit{margin-top:5px;color:#9b8a69;font-family:Lexend,sans-serif;font-size:clamp(9px,.68vw,11px);font-weight:600;letter-spacing:.12em}
+.xaus-quote-time{max-width:42%;padding-bottom:4px;color:#8a806d;text-align:right;font-family:Lexend,sans-serif;font-size:clamp(9px,.7vw,11px);line-height:1.45}
+.xaus-chart-shell{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(173,129,43,.2);border-radius:14px;background:#fffdf7}
+.xaus-chart-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:clamp(10px,.9vw,15px) clamp(12px,1vw,17px);border-bottom:1px solid rgba(173,129,43,.14);color:#8c774d;font-family:Lexend,sans-serif;font-size:clamp(8px,.64vw,10px);font-weight:650;letter-spacing:.1em}
+.xaus-chart{position:relative;flex:1;min-height:260px;width:100%;overflow:hidden}
+.xaus-chart-message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;color:#8a806d;text-align:center;font-family:Lexend,sans-serif;font-size:clamp(12px,.9vw,15px)}
+.xaus-caption{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:clamp(9px,1vh,14px);border-top:1px solid var(--line);color:#776f60;font-family:Lexend,sans-serif;font-size:clamp(8px,.58vw,10px);font-weight:600;letter-spacing:.06em}
+.xaus-caption a{color:#8f6b25;text-decoration:none;font-weight:750;white-space:nowrap}
 /* TV typography and spacing refinement */
 .header{
   flex-direction:column;
@@ -138,48 +146,173 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
     <span id="fx">Цены могут меняться в течение дня</span>
     <strong>MYGOLD.UZ</strong>
   </footer>
-<section class="kitco-panel" aria-label="Официальный трёхдневный график золота Kitco">
-  <div class="kitco-heading">
+<section class="xaus-panel" aria-label="График XAUS: спотовая цена золота за грамм в долларах США">
+  <div class="xaus-heading">
     <div>
-      <div class="kitco-brand">KITCO</div>
-      <div class="kitco-subtitle">Gold spot · 3 days</div>
+      <div class="xaus-brand">XAUS</div>
+      <div class="xaus-subtitle">GOLD SPOT · USD / GRAM</div>
     </div>
-    <div class="kitco-live">LIVE CHART</div>
+    <div class="xaus-state"><span class="xaus-state-dot" id="xausStateDot"></span><span id="xausState">Подключение к XAUS…</span></div>
   </div>
-  <div class="kitco-chart">
-    <div class="widget-wrapper">
-      <div id="widget_three_days_charts"></div>
+  <div class="xaus-quote">
+    <div>
+      <div class="xaus-quote-label">СПОТОВАЯ ЦЕНА · 1 ГРАММ</div>
+      <div class="xaus-spot-price" id="xausSpotPrice">—</div>
+      <div class="xaus-quote-unit">USD / GRAM · XAU</div>
     </div>
+    <div class="xaus-quote-time" id="xausQuoteTime">Ожидаем котировку</div>
   </div>
-  <div class="kitco-caption"><span>OFFICIAL KITCO THREE-DAY GOLD CHART</span><span>AU · 3 DAYS</span></div>
+  <div class="xaus-chart-shell">
+    <div class="xaus-chart-heading"><span>ДИНАМИКА ЗОЛОТА</span><span>ПОСЛЕДНИЕ 48 ЧАСОВ · USD / ГРАММ</span></div>
+    <div class="xaus-chart" id="xausChart"><div class="xaus-chart-message" id="xausChartMessage">Загружаем историю XAUS…</div></div>
+  </div>
+  <div class="xaus-caption">
+    <span id="xausCoverage">История XAUS · 48 часов</span>
+    <span>INDICATIVE SPOT · NOT BUYBACK PRICE</span>
+    <a href="https://xaus.com/api/" target="_blank" rel="noopener noreferrer">DATA BY XAUS</a>
+  </div>
 </section>
 </main>
 
-<script src="https://storage.googleapis.com/kitco-widgets-storage/widgetThreeDaysCharts.bundle.js"></script>
+<script src="https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
-(function initKitcoThreeDaysChartsWidget(){
-  const init = function(){
-    const mount = document.getElementById("widget_three_days_charts");
-    if (!mount) return;
-    if (typeof window.createThreeDaysChartsWidget === "function") {
-      const measuredWidth = Math.floor(mount.parentElement.getBoundingClientRect().width);
-      const config = {
-        widgetId: "widget_three_days_charts",
-        width: String(Math.max(400, measuredWidth)),
-        isTransparent: false,
-        colorTheme: "light",
-        defaultMetal: "AU"
-      };
-      window.createThreeDaysChartsWidget("widget_three_days_charts", config);
-    } else {
-      console.error("window.createThreeDaysChartsWidget is not a function");
-    }
-  };
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init, { once: true });
-  } else {
-    init();
+(function initXausGoldGramChart(){
+  const SPOT_URL="https://xaus.com/api/v1/spot?currency=USD&unit=gram&compact=1";
+  const INTRADAY_URL="https://xaus.com/api/v1/intraday?symbol=xau&hours=48";
+  const TROY_OUNCE_GRAMS=31.1034768;
+  const chartEl=document.getElementById("xausChart");
+  const chartMessage=document.getElementById("xausChartMessage");
+  const spotEl=document.getElementById("xausSpotPrice");
+  const stateEl=document.getElementById("xausState");
+  const stateDot=document.getElementById("xausStateDot");
+  const quoteTimeEl=document.getElementById("xausQuoteTime");
+  const coverageEl=document.getElementById("xausCoverage");
+  if(!chartEl)return;
+
+  const formatUsd=value=>"$"+Number(value).toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:4});
+  const formatTime=value=>value?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(value)):"время не указано";
+  async function getJson(url){
+    const response=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});
+    if(!response.ok)throw new Error("XAUS HTTP "+response.status);
+    return response.json();
   }
+  function setState(kind,label){
+    stateEl.textContent=label;
+    stateEl.classList.toggle("stale",kind==="stale");
+    stateEl.classList.toggle("error",kind==="error");
+    stateDot.style.background=kind==="fresh"?"#819768":kind==="stale"?"#c48a36":"#b94c43";
+  }
+
+  let chart=null,lineSeries=null,chartReady=false;
+  if(window.LightweightCharts){
+    chart=LightweightCharts.createChart(chartEl,{
+      width:Math.max(320,chartEl.clientWidth),
+      height:Math.max(260,chartEl.clientHeight),
+      layout:{
+        background:{type:LightweightCharts.ColorType.Solid,color:"#fffdf7"},
+        textColor:"#776f60",
+        fontFamily:"Lexend, Arial, sans-serif",
+        fontSize:12
+      },
+      grid:{
+        vertLines:{color:"rgba(173,129,43,.10)"},
+        horzLines:{color:"rgba(173,129,43,.14)"}
+      },
+      rightPriceScale:{borderColor:"rgba(173,129,43,.2)",minimumWidth:78},
+      timeScale:{borderColor:"rgba(173,129,43,.2)",timeVisible:true,secondsVisible:false,rightOffset:5},
+      crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+      localization:{
+        priceFormatter:price=>formatUsd(price),
+        timeFormatter:time=>new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(Number(time)*1000))
+      }
+    });
+    lineSeries=chart.addSeries(LightweightCharts.LineSeries,{
+      color:"#b28a39",
+      lineWidth:3,
+      priceLineVisible:true,
+      lastValueVisible:true,
+      priceFormat:{type:"price",precision:4,minMove:0.0001},
+      crosshairMarkerVisible:true
+    });
+    const resize=()=>{
+      if(!chart)return;
+      chart.resize(Math.max(320,chartEl.clientWidth),Math.max(260,chartEl.clientHeight));
+    };
+    if("ResizeObserver" in window){
+      const observer=new ResizeObserver(resize);
+      observer.observe(chartEl);
+    }else{
+      window.addEventListener("resize",resize);
+    }
+    chartReady=true;
+  }else{
+    chartMessage.textContent="Не удалось загрузить библиотеку графика. Проверьте соединение с CDN.";
+  }
+
+  async function refreshSpot(){
+    try{
+      const data=await getJson(SPOT_URL);
+      const spotState=data.data_state?.status||"unknown";
+      if(spotState==="unavailable")throw new Error("XAUS price unavailable");
+      const gramPrice=Number(data.xau?.price??data.per_gram_usd);
+      if(!(gramPrice>0))throw new Error("XAUS returned no gram price");
+      if(String(data.xau?.unit||"").toLowerCase()!=="gram" && data.xau?.unit!=null)throw new Error("XAUS unit is not gram");
+      spotEl.textContent=formatUsd(gramPrice);
+      const asOf=data.price_as_of||data.data_state?.as_of||data.updated_at;
+      const age=Number(data.data_state?.age_seconds);
+      quoteTimeEl.textContent="Котировка: "+formatTime(asOf)+(Number.isFinite(age)?" · "+Math.max(0,Math.round(age))+" сек. назад":"");
+      if(spotState==="stale"||data.stale===true){
+        setState("stale","Последняя известная цена");
+      }else{
+        setState("fresh","Котировка XAUS актуальна");
+      }
+    }catch(error){
+      setState("error","Нет связи с XAUS");
+      if(spotEl.textContent==="—")quoteTimeEl.textContent="Не удалось получить цену за грамм";
+      console.error("XAUS spot:",error);
+    }
+  }
+
+  async function refreshHistory(){
+    try{
+      const data=await getJson(INTRADAY_URL);
+      if(data.data_state?.status==="unavailable")throw new Error("XAUS intraday unavailable");
+      const raw=Array.isArray(data.points)?data.points:[];
+      const byTime=new Map();
+      raw.forEach(point=>{
+        const time=Math.floor(Number(point.t));
+        const ouncePrice=Number(point.p);
+        if(Number.isFinite(time)&&time>0&&Number.isFinite(ouncePrice)&&ouncePrice>0){
+          byTime.set(time,{time,value:Number((ouncePrice/TROY_OUNCE_GRAMS).toFixed(4))});
+        }
+      });
+      const points=Array.from(byTime.values()).sort((a,b)=>a.time-b.time);
+      if(!points.length)throw new Error("XAUS returned no intraday points");
+      if(!chartReady||!lineSeries)return;
+      lineSeries.setData(points);
+      chart.timeScale().fitContent();
+      if(chartMessage)chartMessage.style.display="none";
+      const coverage=Number(data.coverage_seconds);
+      if(coverage>0){
+        const hours=Math.min(48,coverage/3600);
+        coverageEl.textContent="ИСТОРИЯ: "+(hours>=47.5?"48 ЧАСОВ":hours.toFixed(1).replace(".",",")+" ЧАСА")+" · USD / ГРАММ";
+      }else{
+        coverageEl.textContent="ИСТОРИЯ XAUS · USD / ГРАММ";
+      }
+    }catch(error){
+      console.error("XAUS intraday:",error);
+      if(chartMessage){
+        chartMessage.style.display=chartReady?"flex":"none";
+        if(!lineSeries||!lineSeries.data().length)chartMessage.textContent="История золота XAUS временно недоступна.";
+      }
+      if(coverageEl)coverageEl.textContent="ИСТОРИЯ XAUS ВРЕМЕННО НЕДОСТУПНА";
+    }
+  }
+
+  refreshSpot();
+  refreshHistory();
+  window.setInterval(refreshSpot,60000);
+  window.setInterval(refreshHistory,300000);
 })();
 </script>
 <script>
