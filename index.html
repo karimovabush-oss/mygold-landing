@@ -265,7 +265,7 @@ function homeRatePriceText(item,data,fx){
   if(!(buy>0))return null;
   const sell=homeRateNum(item.sellPricePerGram);
   const jewelry=purity>=375&&purity<=750;
-  const hasRange=jewelry&&sell>0&&sell!==buy;
+  const hasRange=jewelry&&sell>0;
   if(hasRange){
     const lower=homeRateConvert(Math.min(buy,sell),currency,fx);
     const upper=homeRateConvert(Math.max(buy,sell),currency,fx);
