@@ -105,7 +105,8 @@ h2{margin:13px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3
 .branch-card.primary{border-color:rgba(169,128,44,.5);background:linear-gradient(135deg,#f5e7c1,#fffaf0)}
 @media(max-width:700px){.branch-hub{padding:12px 0 0}.branch-hub-head{align-items:start;flex-direction:column}.branch-grid{grid-template-columns:repeat(2,1fr);gap:9px}.branch-card{min-height:92px;padding:14px}.branch-card strong{font-size:17px}}
 
-  </style>
+   .price-value.range{font-size:clamp(14px,1.35vw,17px);line-height:1.35;white-space:normal}.price-usd.range{font-size:11px;line-height:1.35;white-space:normal}
+</style>
 </head>
 <body>
   <header class="header">
@@ -243,94 +244,76 @@ h2{margin:13px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3
   </footer>
 
   <script>
-    const PRICE_API = "https://linen-upright-programmingtool.replit.app/api/gold/price";
-    const CBU_API = "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
-    const PRICE_ORDER = [375, 585, 750, 816, 999];
-    const homePrices = document.getElementById("homePrices");
-    const priceState = document.getElementById("priceState");
-    const homeUpdated = document.getElementById("homeUpdated");
-
-    function numberValue(value) {
-      if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
-      return Number(String(value ?? "").replace(/[\s\u00a0]/g, "").replace(",", "."));
-    }
-    function dateValue(value) {
-      if (!value) return 0;
-      const match = String(value).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-      const normalized = match ? match[3] + "-" + match[2] + "-" + match[1] : String(value);
-      const stamp = Date.parse(normalized);
-      return Number.isNaN(stamp) ? 0 : stamp;
-    }
-    function getUsdRate(payload) {
-      const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [payload];
-      const usd = rows.filter(x => x && String(x.Ccy || x.ccy || "").toUpperCase() === "USD");
-      if (!usd.length) throw new Error("USD rate unavailable");
-      usd.sort((a,b) => dateValue(b.Date || b.date) - dateValue(a.Date || a.date));
-      const rate = numberValue(usd[0].Rate ?? usd[0].rate);
-      const nominal = numberValue(usd[0].Nominal ?? usd[0].nominal ?? 1) || 1;
-      if (!(rate > 0) || !(nominal > 0)) throw new Error("Invalid USD rate");
-      return rate / nominal;
-    }
-    const fmtUzs = n => new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n) + " сум";
-    const fmtUsd = n => "≈ $" + new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
-    async function getJson(url) {
-      const response = await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      return response.json();
-    }
-    async function loadHomePrices() {
-      try {
-        const [data,fxData] = await Promise.all([getJson(PRICE_API),getJson(CBU_API)]);
-        const fx = getUsdRate(fxData);
-        const rows = (Array.isArray(data.prices) ? data.prices : [])
-          .filter(x => x && x.buyPricePerGram != null)
-          .sort((a,b) => {
-            const ai=PRICE_ORDER.indexOf(Number(a.purity)),bi=PRICE_ORDER.indexOf(Number(b.purity));
-            return (ai<0?999:ai)-(bi<0?999:bi);
-          });
-        homePrices.replaceChildren();
-        let count = 0;
-        rows.forEach(item => {
-          const raw = numberValue(item.buyPricePerGram);
-          const currency = String(item.currency || data.currency || "USD").toUpperCase();
-          if (!(raw>0) || !["USD","UZS"].includes(currency)) return;
-          const uzsRaw = currency === "USD" ? raw*fx : raw;
-          const uzs = Math.round(uzsRaw/1000)*1000;
-          const row = document.createElement("div");
-          row.className = "price-row";
-          const left = document.createElement("div");
-          left.className = "purity";
-          left.textContent = String(item.displayLabel || item.purity || "");
-          const small = document.createElement("small");
-          small.textContent = "за 1 грамм";
-          left.appendChild(small);
-          const right = document.createElement("div");
-          right.className = "price-value";
-          right.textContent = fmtUzs(uzs);
-          const usd = document.createElement("span");
-          usd.className = "price-usd";
-          usd.textContent = fmtUsd(uzs/fx);
-          right.appendChild(usd);
-          row.append(left,right);
-          homePrices.appendChild(row);
-          count++;
-        });
-        if (!count) throw new Error("No prices returned");
-        priceState.textContent = "Курс загружен";
-        homeUpdated.textContent = "Обновлено: " + (data.updatedAt ? new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}).format(new Date(data.updatedAt)) : "время не указано");
-      } catch (error) {
-        priceState.textContent = "Курс временно недоступен";
-        homePrices.replaceChildren();
-        const note = document.createElement("div");
-        note.className = "price-status";
-        note.textContent = "Не удалось загрузить курс. Откройте отдельную страницу прайса или уточните стоимость у MYGOLD.";
-        homePrices.appendChild(note);
-        homeUpdated.textContent = "Источник: система MYGOLD";
-      }
-    }
-    document.getElementById("year").textContent = String(new Date().getFullYear());
-    loadHomePrices();
-    window.setInterval(loadHomePrices,60000);
-  </script>
+const homeRateAPI="https://linen-upright-programmingtool.replit.app/api/gold/price";
+const homeRateCBU="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
+const homeRateORDER=[375,585,750,816,999];
+const homeRateList=document.getElementById("homePrices");
+const homeRateStatus=document.getElementById("priceState");
+const homeRateUpdated=document.getElementById("homeUpdated");
+function homeRateNum(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\\s\\u00a0]/g,"").replace(",", "."))}
+function homeRateDate(v){if(!v)return 0;const a=String(v).split(".");const s=a.length===3?a[2]+"-"+a[1]+"-"+a[0]:String(v);const t=Date.parse(s);return Number.isNaN(t)?0:t}
+function homeRateFx(payload){const a=Array.isArray(payload)?payload:Array.isArray(payload?.data)?payload.data:[payload];const usd=a.filter(x=>x&&String(x.Ccy||x.ccy||"").toUpperCase()==="USD");if(!usd.length)throw Error("USD rate unavailable");usd.sort((x,y)=>homeRateDate(y.Date||y.date)-homeRateDate(x.Date||x.date));const rate=homeRateNum(usd[0].Rate??usd[0].rate),nominal=homeRateNum(usd[0].Nominal??usd[0].nominal??1)||1;if(!(rate>0)||!(nominal>0))throw Error("Invalid USD rate");return rate/nominal}
+async function homeRateJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
+const homeRateFormatNumber=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n);
+const homeRateFormatUSD=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+function homeRateConvert(raw,currency,fx){const amount=currency==="USD"?raw*fx:raw;const uzs=Math.round(amount/1000)*1000;return {uzs,usd:uzs/fx}}
+function homeRatePriceText(item,data,fx){
+  const purity=Number(item.purity);
+  const currency=String(item.currency||data.currency||"USD").toUpperCase();
+  if(!["USD","UZS"].includes(currency))return null;
+  const buy=homeRateNum(item.buyPricePerGram);
+  if(!(buy>0))return null;
+  const sell=homeRateNum(item.sellPricePerGram);
+  const jewelry=purity>=375&&purity<=750;
+  const hasRange=jewelry&&sell>0&&sell!==buy;
+  if(hasRange){
+    const lower=homeRateConvert(Math.min(buy,sell),currency,fx);
+    const upper=homeRateConvert(Math.max(buy,sell),currency,fx);
+    return {
+      isRange:true,
+      uzs:homeRateFormatNumber(lower.uzs)+" – "+homeRateFormatNumber(upper.uzs)+" сум",
+      usd:"≈ $"+homeRateFormatUSD(lower.usd)+" – $"+homeRateFormatUSD(upper.usd)
+    };
+  }
+  const single=homeRateConvert(buy,currency,fx);
+  return {isRange:false,uzs:homeRateFormatNumber(single.uzs)+" сум",usd:"≈ $"+homeRateFormatUSD(single.usd)};
+}
+async function homeRateLoad(){
+  try{
+    const [data,fxData]=await Promise.all([homeRateJson(homeRateAPI+"?_="+Date.now()),homeRateJson(homeRateCBU+"?_="+Date.now())]);
+    const fx=homeRateFx(fxData);
+    const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&x.buyPricePerGram!=null).sort((a,b)=>{
+      const i=homeRateORDER.indexOf(Number(a.purity)),j=homeRateORDER.indexOf(Number(b.purity));
+      return(i<0?999:i)-(j<0?999:j)
+    });
+    homeRateList.replaceChildren();
+    let count=0;
+    rows.forEach(item=>{
+      const price=homeRatePriceText(item,data,fx);
+      if(!price)return;
+      const row=document.createElement("div");row.className="price-row";
+      const purity=document.createElement("div");purity.className="purity";
+      purity.textContent=String(item.displayLabel||item.purity||"");
+      const small=document.createElement("small");small.textContent="за 1 грамм";purity.appendChild(small);
+      const value=document.createElement("div");value.className="price-value"+(price.isRange?" range":"");
+      value.textContent=price.uzs;
+      const usd=document.createElement("span");usd.className="price-usd"+(price.isRange?" range":"");
+      usd.textContent=price.usd;value.appendChild(usd);
+      row.append(purity,value);homeRateList.appendChild(row);count++;
+    });
+    if(!count)throw Error("No active prices");
+    homeRateStatus.textContent="Курс загружен";
+    homeRateUpdated.textContent="Обновлено: "+(data.updatedAt?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(data.updatedAt)):"время не указано");
+  }catch(error){
+    homeRateStatus.textContent="Курс временно недоступен";
+    homeRateList.replaceChildren();
+    const note=document.createElement("div");note.className="loading";
+    note.textContent="Не удалось загрузить курс. Уточните стоимость в MYGOLD.";
+    homeRateList.appendChild(note);homeRateUpdated.textContent="Нет связи с прайсом MYGOLD";
+  }
+}
+document.getElementById("year").textContent=String(new Date().getFullYear());
+homeRateLoad();window.setInterval(homeRateLoad,60000);
+</script>
 </body>
 </html>
