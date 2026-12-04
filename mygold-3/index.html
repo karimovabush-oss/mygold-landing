@@ -116,7 +116,7 @@ async function branchRateLoad(){
   try{
     const [data,fxData]=await Promise.all([branchRateJson(branchRateAPI+"?_="+Date.now()),branchRateJson(branchRateCBU+"?_="+Date.now())]);
     const fx=branchRateFx(fxData);
-    const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&x.buyPricePerGram!=null).sort((a,b)=>{
+    const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&typeof x==="object").sort((a,b)=>{
       const i=branchRateORDER.indexOf(Number(a.purity)===816?916:Number(a.purity)),j=branchRateORDER.indexOf(Number(b.purity)===816?916:Number(b.purity));
       return(i<0?999:i)-(j<0?999:j)
     });

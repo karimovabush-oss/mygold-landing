@@ -131,7 +131,7 @@ async function load(){
  try{
   const [data,fxData]=await Promise.all([getJson(PRICE_API+"?_="+Date.now()),getJson(CBU_API+"?_="+Date.now())]);
   const fx=getFx(fxData);
-  const prices=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&x.buyPricePerGram!=null).sort((a,b)=>{const i=ORDER.indexOf(Number(a.purity)===816?916:Number(a.purity)),j=ORDER.indexOf(Number(b.purity)===816?916:Number(b.purity));return(i<0?999:i)-(j<0?999:j)});
+  const prices=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&typeof x==="object").sort((a,b)=>{const i=ORDER.indexOf(Number(a.purity)===816?916:Number(a.purity)),j=ORDER.indexOf(Number(b.purity)===816?916:Number(b.purity));return(i<0?999:i)-(j<0?999:j)});
   rowsEl.replaceChildren();let count=0;
   prices.forEach(item=>{
    const price=priceText(item,data,fx);if(!price)return;
