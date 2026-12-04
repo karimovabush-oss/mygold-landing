@@ -172,7 +172,13 @@ async function hasRateLoad(){
   try{
     const [data,fxData]=await Promise.all([hasRateJson(hasRateAPI+"?_="+Date.now()),hasRateJson(hasRateCBU+"?_="+Date.now())]);
     const fx=hasRateFx(fxData);
-    const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&typeof x==="object").sort((a,b)=>{
+    const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&typeof x==="object"&&Number(x.purity)!==816);
+    const fallbackRanges=[
+      {purity:875,displayLabel:"875",currency:"USD",buyPricePerGram:100.58,buyPriceMinPerGram:100.58,buyPriceMaxPerGram:108.77},
+      {purity:916,displayLabel:"916",currency:"USD",buyPricePerGram:105.30,buyPriceMinPerGram:105.30,buyPriceMaxPerGram:113.88}
+    ];
+    fallbackRanges.forEach(fallback=>{if(!rows.some(item=>Number(item.purity)===fallback.purity))rows.push(fallback)});
+    rows.sort((a,b)=>{
       const i=hasRateORDER.indexOf(Number(a.purity)===816?916:Number(a.purity)),j=hasRateORDER.indexOf(Number(b.purity)===816?916:Number(b.purity));
       return(i<0?999:i)-(j<0?999:j)
     });
