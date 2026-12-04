@@ -117,8 +117,8 @@ const HA_RATE_ORDER=[375,585,750,816,999];
 const haRateList=document.getElementById("haRatePrices");
 const haRateStatus=document.getElementById("haRateStatus");
 const haRateUpdated=document.getElementById("haRateUpdated");
-function haNum(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\\s\\u00a0]/g,"").replace(",", "."))}
-function haDateNum(v){if(!v)return 0;const m=String(v).match(/^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/);const s=m?m[3]+"-"+m[2]+"-"+m[1]:String(v);const t=Date.parse(s);return Number.isNaN(t)?0:t}
+function haNum(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replaceAll(" ","").replaceAll(String.fromCharCode(160),"").replace(",", "."))}
+function haDateNum(v){if(!v)return 0;const p=String(v).split(".");const s=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:String(v);const t=Date.parse(s);return Number.isNaN(t)?0:t}
 function haGetFx(p){const a=Array.isArray(p)?p:Array.isArray(p?.data)?p.data:[p];const u=a.filter(x=>x&&String(x.Ccy||x.ccy||"").toUpperCase()==="USD");if(!u.length)throw Error("USD missing");u.sort((x,y)=>haDateNum(y.Date||y.date)-haDateNum(x.Date||x.date));const r=haNum(u[0].Rate??u[0].rate),n=haNum(u[0].Nominal??u[0].nominal??1)||1;if(!(r>0))throw Error("bad USD");return r/n}
 async function haJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
 async function haLoadRate(){try{
