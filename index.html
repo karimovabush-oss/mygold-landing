@@ -10,7 +10,6 @@
   <meta property="og:type" content="website">
   <title>MYGOLD — оценка и скупка золота в Ташкенте</title>
   <link rel="preconnect" href="https://linen-upright-programmingtool.replit.app">
-  <link rel="preconnect" href="https://cbu.uz">
   <style>
 :root{color-scheme:light;--bg:#f8f5e9;--bg2:#f2ecd9;--panel:#fffdf6;--panel2:#f5efdf;--gold:#a9802c;--gold2:#76591d;--text:#171511;--muted:#6f695d;--line:rgba(169,128,44,.24);--max:1200px}
 *{box-sizing:border-box}
@@ -242,95 +241,90 @@ h2{margin:13px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3
     </div>
   </footer>
 
-  <script>
+  <script type="module">
+    import { PRICE_ORDER, normalizePricePayload, formatBuyRange } from "/rates/price-ranges.mjs";
+
     const PRICE_API = "https://linen-upright-programmingtool.replit.app/api/gold/price";
-    const CBU_API = "https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
-    const PRICE_ORDER = [375, 585, 750, 816, 999];
     const homePrices = document.getElementById("homePrices");
     const priceState = document.getElementById("priceState");
     const homeUpdated = document.getElementById("homeUpdated");
 
-    function numberValue(value) {
-      if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
-      return Number(String(value ?? "").replace(/[\s\u00a0]/g, "").replace(",", "."));
-    }
-    function dateValue(value) {
-      if (!value) return 0;
-      const match = String(value).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-      const normalized = match ? match[3] + "-" + match[2] + "-" + match[1] : String(value);
-      const stamp = Date.parse(normalized);
-      return Number.isNaN(stamp) ? 0 : stamp;
-    }
-    function getUsdRate(payload) {
-      const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [payload];
-      const usd = rows.filter(x => x && String(x.Ccy || x.ccy || "").toUpperCase() === "USD");
-      if (!usd.length) throw new Error("USD rate unavailable");
-      usd.sort((a,b) => dateValue(b.Date || b.date) - dateValue(a.Date || a.date));
-      const rate = numberValue(usd[0].Rate ?? usd[0].rate);
-      const nominal = numberValue(usd[0].Nominal ?? usd[0].nominal ?? 1) || 1;
-      if (!(rate > 0) || !(nominal > 0)) throw new Error("Invalid USD rate");
-      return rate / nominal;
-    }
-    const fmtUzs = n => new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n) + " сум";
-    const fmtUsd = n => "≈ $" + new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
-    async function getJson(url) {
-      const response = await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});
-      if (!response.ok) throw new Error("HTTP " + response.status);
+    async function getPricePayload() {
+      const response = await fetch(PRICE_API + "?_=" + Date.now(), {
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Price API HTTP " + response.status);
       return response.json();
     }
+
+    function showUnavailable(message) {
+      priceState.textContent = "Курс временно недоступен";
+      homePrices.replaceChildren();
+      const note = document.createElement("div");
+      note.className = "price-status";
+      note.textContent = message;
+      homePrices.appendChild(note);
+      homeUpdated.textContent = "Источник: система MYGOLD";
+    }
+
     async function loadHomePrices() {
       try {
-        const [data,fxData] = await Promise.all([getJson(PRICE_API),getJson(CBU_API)]);
-        const fx = getUsdRate(fxData);
-        const rows = (Array.isArray(data.prices) ? data.prices : [])
-          .filter(x => x && x.buyPricePerGram != null)
-          .sort((a,b) => {
-            const ai=PRICE_ORDER.indexOf(Number(a.purity)),bi=PRICE_ORDER.indexOf(Number(b.purity));
-            return (ai<0?999:ai)-(bi<0?999:bi);
-          });
+        const data = await getPricePayload();
+        const normalized = normalizePricePayload(data);
+        if (!normalized.currency || !Array.isArray(data.prices) || !data.prices.length) {
+          throw new Error("No usable price data");
+        }
+
         homePrices.replaceChildren();
-        let count = 0;
-        rows.forEach(item => {
-          const raw = numberValue(item.buyPricePerGram);
-          const currency = String(item.currency || data.currency || "USD").toUpperCase();
-          if (!(raw>0) || !["USD","UZS"].includes(currency)) return;
-          const uzsRaw = currency === "USD" ? raw*fx : raw;
-          const uzs = Math.round(uzsRaw/1000)*1000;
+        let availableCount = 0;
+
+        normalized.rows.forEach(item => {
           const row = document.createElement("div");
           row.className = "price-row";
+
           const left = document.createElement("div");
           left.className = "purity";
-          left.textContent = String(item.displayLabel || item.purity || "");
+          left.textContent = item.displayLabel;
+
           const small = document.createElement("small");
           small.textContent = "за 1 грамм";
           left.appendChild(small);
+
           const right = document.createElement("div");
           right.className = "price-value";
-          right.textContent = fmtUzs(uzs);
-          const usd = document.createElement("span");
-          usd.className = "price-usd";
-          usd.textContent = fmtUsd(uzs/fx);
-          right.appendChild(usd);
-          row.append(left,right);
+          right.textContent = formatBuyRange(item, normalized.currency);
+          if (item.hasRange) availableCount++;
+          else right.setAttribute("aria-label", "Диапазон цены пока недоступен");
+
+          row.append(left, right);
           homePrices.appendChild(row);
-          count++;
         });
-        if (!count) throw new Error("No prices returned");
-        priceState.textContent = "Курс загружен";
-        homeUpdated.textContent = "Обновлено: " + (data.updatedAt ? new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}).format(new Date(data.updatedAt)) : "время не указано");
+
+        priceState.textContent = availableCount === PRICE_ORDER.length
+          ? "Курс загружен"
+          : availableCount > 0
+            ? "Курс загружен частично"
+            : "Диапазоны ожидаются";
+
+        homeUpdated.textContent = "Валюта: " + normalized.currency + " · Обновлено: " +
+          (normalized.updatedAt
+            ? new Intl.DateTimeFormat("ru-RU", {
+                timeZone: "Asia/Tashkent",
+                hour: "2-digit",
+                minute: "2-digit",
+                day: "2-digit",
+                month: "2-digit"
+              }).format(new Date(normalized.updatedAt))
+            : "время не указано");
       } catch (error) {
-        priceState.textContent = "Курс временно недоступен";
-        homePrices.replaceChildren();
-        const note = document.createElement("div");
-        note.className = "price-status";
-        note.textContent = "Не удалось загрузить курс. Откройте отдельную страницу прайса или уточните стоимость у MYGOLD.";
-        homePrices.appendChild(note);
-        homeUpdated.textContent = "Источник: система MYGOLD";
+        showUnavailable("Не удалось загрузить актуальные диапазоны. Пожалуйста, уточните курс у MYGOLD.");
       }
     }
+
     document.getElementById("year").textContent = String(new Date().getFullYear());
     loadHomePrices();
-    window.setInterval(loadHomePrices,60000);
+    window.setInterval(loadHomePrices, 60000);
   </script>
 </body>
 </html>

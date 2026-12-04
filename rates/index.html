@@ -24,20 +24,20 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 .dot{width:8px;height:8px;border-radius:50%;background:#819768;box-shadow:0 0 0 5px rgba(129,151,104,.13)}
 .table-wrap{flex:1;min-height:0;display:flex;align-items:center}
 .table{width:100%;overflow:hidden;border:1px solid rgba(173,129,43,.3);border-radius:22px;background:rgba(255,253,247,.9);box-shadow:0 22px 60px rgba(71,57,25,.08),inset 0 1px rgba(255,255,255,.85)}
-.table-head,.row{display:grid;grid-template-columns:1fr 1.6fr 1fr;align-items:center;column-gap:24px}
+.table-head,.row{display:grid;grid-template-columns:.75fr 1.25fr;align-items:center;column-gap:24px}
 .table-head{min-height:clamp(54px,7vh,82px);padding:0 clamp(24px,3vw,52px);background:linear-gradient(100deg,#f0e7d0,#faf6e9);border-bottom:1px solid var(--line);color:#79643b;font-size:clamp(11px,.95vw,15px);font-weight:750;letter-spacing:.16em;text-transform:uppercase}
-.table-head span:nth-child(2),.table-head span:nth-child(3){text-align:right}
+.table-head span:nth-child(2){text-align:right}
 .rows{padding:clamp(8px,1.4vh,16px) clamp(24px,3vw,52px)}
 .row{min-height:clamp(70px,10.2vh,116px);border-bottom:1px solid rgba(173,129,43,.15)}
 .row:last-child{border-bottom:0}
 .purity{color:#343027;font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,2.3vw,36px);font-weight:600}
 .purity small{display:block;margin-top:5px;color:#8d8473;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(10px,.78vw,13px);font-weight:400;letter-spacing:.03em}
-.uzs{text-align:right;color:#171511;font-size:clamp(32px,3.3vw,53px);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.usd{text-align:right;color:#776f60;font-size:clamp(20px,1.8vw,29px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.range{text-align:right;color:#171511;font-size:clamp(26px,3vw,48px);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
 .loading{padding:clamp(35px,6vh,70px) 20px;text-align:center;color:#777164;font-size:clamp(16px,1.4vw,22px)}
 .footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:clamp(12px,1.5vh,20px);border-top:1px solid var(--line);color:#786f5f;font-size:clamp(10px,.85vw,13px)}
 .footer strong{color:#8f6b25;font-weight:750;letter-spacing:.16em}
-@media(max-aspect-ratio:1/1){html,body{height:auto;min-height:100%;overflow:auto}.screen{min-height:100vh;height:auto;padding:20px 15px}.header{align-items:flex-start;flex-direction:column}.header-right{text-align:left}.table-head,.row{grid-template-columns:.65fr 1.4fr .85fr;column-gap:8px}.table-head{padding:0 12px;font-size:8px;letter-spacing:.05em}.rows{padding:5px 12px}.row{min-height:72px}.purity{font-size:16px}.uzs{font-size:clamp(17px,4vw,22px)}.usd{font-size:clamp(12px,3vw,16px)}.footer{align-items:flex-start;flex-direction:column;gap:7px}}
+@media(max-aspect-ratio:1/1){html,body{height:auto;min-height:100%;overflow:auto}.screen{min-height:100vh;height:auto;padding:20px 15px}.header{align-items:flex-start;flex-direction:column}.header-right{text-align:left}.table-head,.row{grid-template-columns:.65fr 1.35fr;column-gap:8px}.table-head{padding:0 12px;font-size:8px;letter-spacing:.05em}.rows{padding:5px 12px}.row{min-height:72px}.purity{font-size:16px}.range{font-size:clamp(17px,4vw,23px)}.footer{align-items:flex-start;flex-direction:column;gap:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -57,57 +57,104 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 
   <section class="table-wrap" aria-label="Курс скупки золота за один грамм">
     <div class="table">
-      <div class="table-head"><span>Проба золота</span><span>Цена за 1 грамм · UZS</span><span>Эквивалент · USD</span></div>
+      <div class="table-head"><span>Проба золота</span><span id="priceHead">Диапазон скупки</span></div>
       <div class="rows" id="rows"><div class="loading">Загружаем актуальные цены MYGOLD…</div></div>
     </div>
   </section>
 
   <footer class="footer">
     <span id="updated">Цены обновляются автоматически из системы MYGOLD</span>
-    <span id="fx">Цены могут меняться в течение дня</span>
+    <span id="currencyLabel">Валюта API загружается…</span>
     <strong>MYGOLD.UZ</strong>
   </footer>
 </main>
 
-<script>
-const PRICE_API="https://linen-upright-programmingtool.replit.app/api/gold/price";
-const CBU_API="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
-const ORDER=[375,585,750,816,999];
-const rowsEl=document.getElementById("rows");
-const statusEl=document.getElementById("status");
-const updatedEl=document.getElementById("updated");
-const fxEl=document.getElementById("fx");
-function num(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\s\u00a0]/g,"").replace(",","."))}
-function dateNum(v){if(!v)return 0;const m=String(v).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);const s=m?m[3]+"-"+m[2]+"-"+m[1]:String(v);const n=Date.parse(s);return Number.isNaN(n)?0:n}
-function getFx(payload){const a=Array.isArray(payload)?payload:Array.isArray(payload?.data)?payload.data:[payload];const usd=a.filter(x=>x&&String(x.Ccy||x.ccy||"").toUpperCase()==="USD");if(!usd.length)throw Error("USD rate not found");usd.sort((x,y)=>dateNum(y.Date||y.date)-dateNum(x.Date||x.date));const rate=num(usd[0].Rate??usd[0].rate),nominal=num(usd[0].Nominal??usd[0].nominal??1)||1;if(!(rate>0)||!(nominal>0))throw Error("Invalid USD rate");return rate/nominal}
-const formatUzs=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n)+" сум";
-const formatUsd=n=>"≈ $"+new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
-async function getJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
-function showError(){statusEl.textContent="Нет связи с системой курса";rowsEl.replaceChildren();const p=document.createElement("div");p.className="loading";p.textContent="Актуальный курс временно недоступен";rowsEl.appendChild(p);updatedEl.textContent="Ожидаем восстановления связи с системой MYGOLD";fxEl.textContent="";}
-async function load(){
-  try{
-    const [data,fxData]=await Promise.all([getJson(PRICE_API+"?_="+Date.now()),getJson(CBU_API+"?_="+Date.now())]);
-    const fx=getFx(fxData);
-    const prices=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&x.buyPricePerGram!=null).sort((a,b)=>{const i=ORDER.indexOf(Number(a.purity)),j=ORDER.indexOf(Number(b.purity));return(i<0?999:i)-(j<0?999:j)});
-    rowsEl.replaceChildren();let count=0;
-    prices.forEach(item=>{
-      const raw=num(item.buyPricePerGram),currency=String(item.currency||data.currency||"USD").toUpperCase();
-      if(!(raw>0)||!["USD","UZS"].includes(currency))return;
-      const uzs=Math.round((currency==="USD"?raw*fx:raw)/1000)*1000;
-      const row=document.createElement("div");row.className="row";
-      const purity=document.createElement("div");purity.className="purity";purity.textContent=String(item.displayLabel||item.purity||"");
-      const small=document.createElement("small");small.textContent="за 1 грамм";purity.appendChild(small);
-      const sum=document.createElement("div");sum.className="uzs";sum.textContent=formatUzs(uzs);
-      const usd=document.createElement("div");usd.className="usd";usd.textContent=formatUsd(uzs/fx);
-      row.append(purity,sum,usd);rowsEl.appendChild(row);count++;
-    });
-    if(!count)throw Error("No active prices");
-    statusEl.textContent="Курс обновлён";
-    updatedEl.textContent="Обновлено: "+(data.updatedAt?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(data.updatedAt)):"время не указано");
-    fxEl.textContent="Курс ЦБ: 1 USD = "+new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(fx)+" сум · автообновление каждую минуту";
-  }catch(e){showError();}
+<script type="module">
+import { normalizePricePayload, formatBuyRange } from "./price-ranges.mjs";
+
+const PRICE_API = "https://linen-upright-programmingtool.replit.app/api/gold/price";
+const rowsEl = document.getElementById("rows");
+const statusEl = document.getElementById("status");
+const updatedEl = document.getElementById("updated");
+const currencyLabel = document.getElementById("currencyLabel");
+
+async function getPricePayload() {
+  const response = await fetch(PRICE_API + "?_=" + Date.now(), {
+    headers: { "Accept": "application/json" },
+    cache: "no-store"
+  });
+  if (!response.ok) throw new Error("Price API HTTP " + response.status);
+  return response.json();
 }
-load();window.setInterval(load,60000);
+
+function showError() {
+  statusEl.textContent = "Нет связи с системой курса";
+  rowsEl.replaceChildren();
+  const note = document.createElement("div");
+  note.className = "loading";
+  note.textContent = "Актуальные диапазоны временно недоступны";
+  rowsEl.appendChild(note);
+  updatedEl.textContent = "Ожидаем восстановления связи с системой MYGOLD";
+  currencyLabel.textContent = "";
+}
+
+async function load() {
+  try {
+    const data = await getPricePayload();
+    const normalized = normalizePricePayload(data);
+    if (!normalized.currency || !Array.isArray(data.prices) || !data.prices.length) {
+      throw new Error("No usable price data");
+    }
+
+    rowsEl.replaceChildren();
+    let availableCount = 0;
+
+    normalized.rows.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const purity = document.createElement("div");
+      purity.className = "purity";
+      purity.textContent = item.displayLabel;
+
+      const small = document.createElement("small");
+      small.textContent = "за 1 грамм";
+      purity.appendChild(small);
+
+      const range = document.createElement("div");
+      range.className = "range";
+      range.textContent = formatBuyRange(item, normalized.currency);
+      if (item.hasRange) availableCount++;
+      else range.setAttribute("aria-label", "Диапазон цены пока недоступен");
+
+      row.append(purity, range);
+      rowsEl.appendChild(row);
+    });
+
+    statusEl.textContent = availableCount === normalized.rows.length
+      ? "Курс обновлён"
+      : availableCount > 0
+        ? "Курс загружен частично"
+        : "Ожидаем публикации диапазонов";
+
+    currencyLabel.textContent = "Валюта API: " + normalized.currency;
+    updatedEl.textContent = "Обновлено: " + (normalized.updatedAt
+      ? new Intl.DateTimeFormat("ru-RU", {
+          timeZone: "Asia/Tashkent",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(new Date(normalized.updatedAt))
+      : "время не указано");
+  } catch (error) {
+    showError();
+  }
+}
+
+load();
+window.setInterval(load, 60000);
 </script>
 </body>
 </html>
