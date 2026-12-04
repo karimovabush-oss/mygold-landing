@@ -11,8 +11,8 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden}
 body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,122,.2),transparent 34%),radial-gradient(ellipse at 88% 90%,rgba(218,191,122,.16),transparent 38%),linear-gradient(125deg,#fbf8ef 0%,#f6f0df 56%,#f4eedc 100%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.screen{width:100%;height:100%;min-height:0;padding:clamp(24px,3.2vh,46px) clamp(28px,4vw,84px);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(14px,2vh,25px)}
-.header{display:flex;align-items:center;justify-content:space-between;gap:30px;padding-bottom:clamp(14px,2vh,24px);border-bottom:1px solid var(--line)}
+.screen{width:100%;height:100%;min-height:0;padding:clamp(22px,2.5vh,36px) clamp(24px,2.6vw,54px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;gap:clamp(10px,1.25vw,24px)}
+.header{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:30px;padding-bottom:clamp(14px,2vh,24px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:clamp(16px,2vw,30px);min-width:0}
 .logo{width:clamp(78px,8vw,126px);height:clamp(78px,8vw,126px);display:block;object-fit:contain;border-radius:18px;background:#080807;box-shadow:0 12px 32px rgba(0,0,0,.13)}
 .brand-name{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,4vw,62px);font-weight:700;letter-spacing:.16em;color:#171511;line-height:1}
@@ -22,7 +22,7 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 .title{margin-top:9px;color:#242017;font-family:Georgia,"Times New Roman",serif;font-size:clamp(23px,2.4vw,38px);font-weight:500}
 .status{display:inline-flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:10px;color:#64764f;font-size:clamp(10px,.85vw,13px)}
 .dot{width:8px;height:8px;border-radius:50%;background:#819768;box-shadow:0 0 0 5px rgba(129,151,104,.13)}
-.table-wrap{flex:1;min-height:0;display:flex;align-items:center}
+.table-wrap{grid-column:1;grid-row:2;min-height:0;display:flex;align-items:center}
 .table{width:100%;overflow:hidden;border:1px solid rgba(173,129,43,.3);border-radius:22px;background:rgba(255,253,247,.9);box-shadow:0 22px 60px rgba(71,57,25,.08),inset 0 1px rgba(255,255,255,.85)}
 .table-head,.row{display:grid;grid-template-columns:1fr 1.6fr 1fr;align-items:center;column-gap:24px}
 .table-head{min-height:clamp(54px,7vh,82px);padding:0 clamp(24px,3vw,52px);background:linear-gradient(100deg,#f0e7d0,#faf6e9);border-bottom:1px solid var(--line);color:#79643b;font-size:clamp(11px,.95vw,15px);font-weight:750;letter-spacing:.16em;text-transform:uppercase}
@@ -35,13 +35,24 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 .uzs{text-align:right;color:#171511;font-size:clamp(32px,3.3vw,53px);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .usd{text-align:right;color:#776f60;font-size:clamp(20px,1.8vw,29px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .loading{padding:clamp(35px,6vh,70px) 20px;text-align:center;color:#777164;font-size:clamp(16px,1.4vw,22px)}
-.footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:clamp(12px,1.5vh,20px);border-top:1px solid var(--line);color:#786f5f;font-size:clamp(10px,.85vw,13px)}
+.footer{grid-column:1;grid-row:3;display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:clamp(12px,1.5vh,20px);border-top:1px solid var(--line);color:#786f5f;font-size:clamp(10px,.85vw,13px)}
 .footer strong{color:#8f6b25;font-weight:750;letter-spacing:.16em}
-@media(max-aspect-ratio:1/1){html,body{height:auto;min-height:100%;overflow:auto}.screen{min-height:100vh;height:auto;padding:20px 15px}.header{align-items:flex-start;flex-direction:column}.header-right{text-align:left}.table-head,.row{grid-template-columns:.65fr 1.4fr .85fr;column-gap:8px}.table-head{padding:0 12px;font-size:8px;letter-spacing:.05em}.rows{padding:5px 12px}.row{min-height:72px}.purity{font-size:16px}.uzs{font-size:clamp(17px,4vw,22px)}.usd{font-size:clamp(12px,3vw,16px)}.footer{align-items:flex-start;flex-direction:column;gap:7px}}
+/* TV-only landscape layout: no mobile layout is required for this screen. */
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .uzs.range{font-size:clamp(18px,2.25vw,35px);line-height:1.2;white-space:normal}.usd.range{font-size:clamp(13px,1.3vw,21px);line-height:1.25;white-space:normal}
 @media(max-aspect-ratio:1/1){.uzs.range{font-size:clamp(14px,3.3vw,19px)}.usd.range{font-size:clamp(11px,2.7vw,14px)}}
 .table-head,.purity,.purity small,.uzs,.usd{font-family:'Lexend',sans-serif}
+
+.kitco-panel{grid-column:2;grid-row:1 / 4;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(12px,1.7vh,24px);padding:clamp(18px,2vw,34px);border:1px solid rgba(173,129,43,.3);border-radius:22px;background:rgba(255,253,247,.82);box-shadow:0 22px 60px rgba(71,57,25,.08),inset 0 1px rgba(255,255,255,.85)}
+.kitco-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:clamp(12px,1.5vh,20px);border-bottom:1px solid var(--line)}
+.kitco-brand{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,2.8vw,46px);font-weight:700;letter-spacing:.12em;color:#27231b}
+.kitco-subtitle{margin-top:6px;color:#92702c;font-size:clamp(10px,.8vw,13px);font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.kitco-live{display:inline-flex;align-items:center;gap:8px;color:#66784f;font-size:clamp(10px,.8vw,13px);font-weight:700;letter-spacing:.1em;white-space:nowrap}
+.kitco-live:before{content:"";width:8px;height:8px;display:block;border-radius:50%;background:#819768;box-shadow:0 0 0 5px rgba(129,151,104,.13)}
+.kitco-chart{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(6px,1vw,16px);overflow:hidden}
+.kitco-chart a{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
+.kitco-chart img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.kitco-caption{display:flex;justify-content:space-between;gap:12px;padding-top:clamp(10px,1.3vh,18px);border-top:1px solid var(--line);color:#776f60;font-size:clamp(9px,.72vw,12px);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,9 +84,28 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
     <span id="fx">Цены могут меняться в течение дня</span>
     <strong>MYGOLD.UZ</strong>
   </footer>
+<section class="kitco-panel" aria-label="Официальный 24-часовой график золота Kitco">
+  <div class="kitco-heading">
+    <div>
+      <div class="kitco-brand">KITCO</div>
+      <div class="kitco-subtitle">Gold spot · USD / ounce</div>
+    </div>
+    <div class="kitco-live">LIVE CHART</div>
+  </div>
+  <div class="kitco-chart">
+    <a href="https://www.kitco.com/connecting.html" target="_blank" rel="noopener noreferrer" aria-label="Открыть Kitco">
+      <img id="kitcoChart" src="https://www.kitconet.com/charts/metals/gold/t24_au_en_usoz_4.gif" alt="Официальный 24-часовой график спотового золота Kitco в долларах США за унцию">
+    </a>
+  </div>
+  <div class="kitco-caption"><span>OFFICIAL KITCO 24H GOLD CHART</span><span>UPDATES EVERY MINUTE</span></div>
+</section>
 </main>
 
 <script>
+const kitcoChart=document.getElementById("kitcoChart");
+const KITCO_CHART_URL="https://www.kitconet.com/charts/metals/gold/t24_au_en_usoz_4.gif";
+function refreshKitcoChart(){kitcoChart.src=KITCO_CHART_URL+"?refresh="+Math.floor(Date.now()/60000)}
+refreshKitcoChart();window.setInterval(refreshKitcoChart,60000);
 const PRICE_API="https://linen-upright-programmingtool.replit.app/api/gold/price";
 const CBU_API="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
 const ORDER=[375,585,750,875,916,999];
