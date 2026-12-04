@@ -51,7 +51,7 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 .kitco-live:before{content:"";width:8px;height:8px;display:block;border-radius:50%;background:#819768;box-shadow:0 0 0 5px rgba(129,151,104,.13)}
 .kitco-chart{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;padding:clamp(6px,1vw,16px);overflow:auto}
 .widget-wrapper{margin:0 auto;width:100%;max-width:100%;display:flex;justify-content:center;align-items:flex-start}
-#widget_precious_metals{margin:0 0 20px 0;width:100%;max-width:100%;min-width:0}
+#widget_three_days_charts{margin:0 0 20px 0;width:100%;max-width:100%;min-width:0}
 
 .kitco-caption{display:flex;justify-content:space-between;gap:12px;padding-top:clamp(10px,1.3vh,18px);border-top:1px solid var(--line);color:#776f60;font-size:clamp(9px,.72vw,12px);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 </style>
@@ -85,42 +85,41 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
     <span id="fx">Цены могут меняться в течение дня</span>
     <strong>MYGOLD.UZ</strong>
   </footer>
-<section class="kitco-panel" aria-label="Официальный 24-часовой график золота Kitco">
+<section class="kitco-panel" aria-label="Официальный трёхдневный график золота Kitco">
   <div class="kitco-heading">
     <div>
       <div class="kitco-brand">KITCO</div>
-      <div class="kitco-subtitle">Gold spot · USD / ounce</div>
+      <div class="kitco-subtitle">Gold spot · 3 days</div>
     </div>
     <div class="kitco-live">LIVE CHART</div>
   </div>
   <div class="kitco-chart">
     <div class="widget-wrapper">
-      <div id="widget_precious_metals"></div>
+      <div id="widget_three_days_charts"></div>
     </div>
   </div>
-  <div class="kitco-caption"><span>OFFICIAL KITCO PRECIOUS METALS WIDGET</span><span>AU · 24H</span></div>
+  <div class="kitco-caption"><span>OFFICIAL KITCO THREE-DAY GOLD CHART</span><span>AU · 3 DAYS</span></div>
 </section>
 </main>
 
-<script src="https://storage.googleapis.com/kitco-widgets-storage/widgetPreciousMetals.bundle.js"></script>
+<script src="https://storage.googleapis.com/kitco-widgets-storage/widgetThreeDaysCharts.bundle.js"></script>
 <script>
-(function initKitcoPreciousMetalsWidget(){
+(function initKitcoThreeDaysChartsWidget(){
   const init = function(){
-    const mount = document.getElementById("widget_precious_metals");
+    const mount = document.getElementById("widget_three_days_charts");
     if (!mount) return;
-    if (typeof window.createPreciousMetalsWidget === "function") {
+    if (typeof window.createThreeDaysChartsWidget === "function") {
       const measuredWidth = Math.floor(mount.parentElement.getBoundingClientRect().width);
       const config = {
-        widgetId: "widget_precious_metals",
+        widgetId: "widget_three_days_charts",
         width: String(Math.max(400, measuredWidth)),
         isTransparent: false,
         colorTheme: "light",
-        defaultMetal: "AU",
-        defaultTimeFrame: "24H"
+        defaultMetal: "AU"
       };
-      window.createPreciousMetalsWidget("widget_precious_metals", config);
+      window.createThreeDaysChartsWidget("widget_three_days_charts", config);
     } else {
-      console.error("window.createPreciousMetalsWidget is not a function");
+      console.error("window.createThreeDaysChartsWidget is not a function");
     }
   };
   if (document.readyState === "loading") {
