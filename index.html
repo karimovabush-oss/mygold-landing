@@ -246,7 +246,7 @@ h2{margin:13px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3
   <script>
 const homeRateAPI="https://linen-upright-programmingtool.replit.app/api/gold/price";
 const homeRateCBU="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
-const homeRateORDER=[375,585,750,916,999];
+const homeRateORDER=[375,585,750,875,916,999];
 const homeRateList=document.getElementById("homePrices");
 const homeRateStatus=document.getElementById("priceState");
 const homeRateUpdated=document.getElementById("homeUpdated");
@@ -257,13 +257,36 @@ async function homeRateJson(url){const r=await fetch(url,{headers:{"Accept":"app
 const homeRateFormatNumber=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n);
 const homeRateFormatUSD=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 function homeRateConvert(raw,currency,fx){const amount=currency==="USD"?raw*fx:raw;const uzs=Math.round(amount/1000)*1000;return {uzs,usd:uzs/fx}}
+function homeRateBuybackRangeBuybackRange(item){
+  const minKeys=["minBuyPricePerGram","buyPriceMinPerGram","buyPricePerGramMin","buyMinPricePerGram","minBuybackPricePerGram","buybackMinPricePerGram","buybackPriceMinPerGram","minBuyPrice","buyPriceMin","buyMinPrice","minBuybackPrice","buybackMinPrice","minPricePerGram","priceMinPerGram","minPrice","priceMin","buyPriceFrom","buyPriceFromPerGram","buybackPriceFrom"];
+  const maxKeys=["maxBuyPricePerGram","buyPriceMaxPerGram","buyPricePerGramMax","buyMaxPricePerGram","maxBuybackPricePerGram","buybackMaxPricePerGram","buybackPriceMaxPerGram","maxBuyPrice","buyPriceMax","buyMaxPrice","maxBuybackPrice","buybackMaxPrice","maxPricePerGram","priceMaxPerGram","maxPrice","priceMax","buyPriceTo","buyPriceToPerGram","buybackPriceTo"];
+  const normalize=k=>String(k).toLowerCase().replace(/[^a-z0-9]/g,"");
+  const read=(obj,keys)=>{if(!obj||typeof obj!=="object")return NaN;for(const key of keys){if(obj[key]!=null){const n=homeRateNum(obj[key]);if(Number.isFinite(n)&&n>0)return n;}}const wanted=new Set(keys.map(normalize));for(const [key,value] of Object.entries(obj)){if(wanted.has(normalize(key))){const n=homeRateNum(value);if(Number.isFinite(n)&&n>0)return n;}}return NaN;};
+  let min=read(item,minKeys),max=read(item,maxKeys);
+  const nestedNames=["buyPriceRange","buybackPriceRange","buyRange","buybackRange","purchasePriceRange","buyPricePerGram","buyPrice","buybackPrice","buyback"];
+  for(const key of nestedNames){const nested=item?.[key];if(nested&&typeof nested==="object"){if(!(min>0))min=read(nested,["min","minimum","from","low","lower","minPrice","minValue"]);if(!(max>0))max=read(nested,["max","maximum","to","high","upper","maxPrice","maxValue"]);}}
+  const raw=item?.buyPricePerGram;
+  if(typeof raw==="string"){const match=raw.replace(/,/g,".").match(/(\d+(?:\.\d+)?)\s*(?:-|–|—|до|to)\s*(\d+(?:\.\d+)?)/i);if(match){if(!(min>0))min=Number(match[1]);if(!(max>0))max=Number(match[2]);}}
+  const single=homeRateNum(raw);
+  if(!(min>0)&&max>0&&single>0)min=single;
+  if(!(max>0)&&min>0&&single>0&&single!==min)max=single;
+  if(min>0&&max>0)return {min:Math.min(min,max),max:Math.max(min,max)};
+  return null;
+}
 function homeRatePriceText(item,data,fx){
+  const purity=Number(item.purity);
   const currency=String(item.currency||data.currency||"USD").toUpperCase();
   if(!["USD","UZS"].includes(currency))return null;
-  const buy=homeRateNum(item.buyPricePerGram);
-  if(!(buy>0))return null;
-  const single=homeRateConvert(buy,currency,fx);
-  return {isRange:false,uzs:homeRateFormatNumber(single.uzs)+" сум",usd:"≈ $"+homeRateFormatUSD(single.usd)};
+  if(purity===375||purity===999){
+    const single=homeRateNum(item.buyPricePerGram);
+    if(!(single>0))return null;
+    const one=homeRateConvert(single,currency,fx);
+    return {isRange:false,uzs:homeRateFormatNumber(one.uzs)+" сум",usd:"≈ $"+homeRateFormatUSD(one.usd)};
+  }
+  const bounds=homeRateBuybackRange(item);
+  if(!bounds)return null;
+  const low=homeRateConvert(bounds.min,currency,fx),high=homeRateConvert(bounds.max,currency,fx);
+  return {isRange:true,uzs:homeRateFormatNumber(low.uzs)+" – "+homeRateFormatNumber(high.uzs)+" сум",usd:"≈ $"+homeRateFormatUSD(low.usd)+" – $"+homeRateFormatUSD(high.usd)};
 }
 async function homeRateLoad(){
   try{

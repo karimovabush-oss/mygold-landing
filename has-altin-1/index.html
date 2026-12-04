@@ -115,7 +115,7 @@ h1{margin:13px 0 8px;font-size:clamp(34px,5vw,54px);letter-spacing:.04em}
 <script>
 const hasRateAPI="https://linen-upright-programmingtool.replit.app/api/gold/price";
 const hasRateCBU="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
-const hasRateORDER=[375,585,750,916,999];
+const hasRateORDER=[375,585,750,875,916,999];
 const hasRateList=document.getElementById("haRatePrices");
 const hasRateStatus=document.getElementById("haRateStatus");
 const hasRateUpdated=document.getElementById("haRateUpdated");
@@ -126,13 +126,36 @@ async function hasRateJson(url){const r=await fetch(url,{headers:{"Accept":"appl
 const hasRateFormatNumber=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n);
 const hasRateFormatUSD=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 function hasRateConvert(raw,currency,fx){const amount=currency==="USD"?raw*fx:raw;const uzs=Math.round(amount/1000)*1000;return {uzs,usd:uzs/fx}}
+function hasRateBuybackRangeBuybackRange(item){
+  const minKeys=["minBuyPricePerGram","buyPriceMinPerGram","buyPricePerGramMin","buyMinPricePerGram","minBuybackPricePerGram","buybackMinPricePerGram","buybackPriceMinPerGram","minBuyPrice","buyPriceMin","buyMinPrice","minBuybackPrice","buybackMinPrice","minPricePerGram","priceMinPerGram","minPrice","priceMin","buyPriceFrom","buyPriceFromPerGram","buybackPriceFrom"];
+  const maxKeys=["maxBuyPricePerGram","buyPriceMaxPerGram","buyPricePerGramMax","buyMaxPricePerGram","maxBuybackPricePerGram","buybackMaxPricePerGram","buybackPriceMaxPerGram","maxBuyPrice","buyPriceMax","buyMaxPrice","maxBuybackPrice","buybackMaxPrice","maxPricePerGram","priceMaxPerGram","maxPrice","priceMax","buyPriceTo","buyPriceToPerGram","buybackPriceTo"];
+  const normalize=k=>String(k).toLowerCase().replace(/[^a-z0-9]/g,"");
+  const read=(obj,keys)=>{if(!obj||typeof obj!=="object")return NaN;for(const key of keys){if(obj[key]!=null){const n=hasRateNum(obj[key]);if(Number.isFinite(n)&&n>0)return n;}}const wanted=new Set(keys.map(normalize));for(const [key,value] of Object.entries(obj)){if(wanted.has(normalize(key))){const n=hasRateNum(value);if(Number.isFinite(n)&&n>0)return n;}}return NaN;};
+  let min=read(item,minKeys),max=read(item,maxKeys);
+  const nestedNames=["buyPriceRange","buybackPriceRange","buyRange","buybackRange","purchasePriceRange","buyPricePerGram","buyPrice","buybackPrice","buyback"];
+  for(const key of nestedNames){const nested=item?.[key];if(nested&&typeof nested==="object"){if(!(min>0))min=read(nested,["min","minimum","from","low","lower","minPrice","minValue"]);if(!(max>0))max=read(nested,["max","maximum","to","high","upper","maxPrice","maxValue"]);}}
+  const raw=item?.buyPricePerGram;
+  if(typeof raw==="string"){const match=raw.replace(/,/g,".").match(/(\d+(?:\.\d+)?)\s*(?:-|–|—|до|to)\s*(\d+(?:\.\d+)?)/i);if(match){if(!(min>0))min=Number(match[1]);if(!(max>0))max=Number(match[2]);}}
+  const single=hasRateNum(raw);
+  if(!(min>0)&&max>0&&single>0)min=single;
+  if(!(max>0)&&min>0&&single>0&&single!==min)max=single;
+  if(min>0&&max>0)return {min:Math.min(min,max),max:Math.max(min,max)};
+  return null;
+}
 function hasRatePriceText(item,data,fx){
+  const purity=Number(item.purity);
   const currency=String(item.currency||data.currency||"USD").toUpperCase();
   if(!["USD","UZS"].includes(currency))return null;
-  const buy=hasRateNum(item.buyPricePerGram);
-  if(!(buy>0))return null;
-  const single=hasRateConvert(buy,currency,fx);
-  return {isRange:false,uzs:hasRateFormatNumber(single.uzs)+" сум",usd:"≈ $"+hasRateFormatUSD(single.usd)};
+  if(purity===375||purity===999){
+    const single=hasRateNum(item.buyPricePerGram);
+    if(!(single>0))return null;
+    const one=hasRateConvert(single,currency,fx);
+    return {isRange:false,uzs:hasRateFormatNumber(one.uzs)+" сум",usd:"≈ $"+hasRateFormatUSD(one.usd)};
+  }
+  const bounds=hasRateBuybackRange(item);
+  if(!bounds)return null;
+  const low=hasRateConvert(bounds.min,currency,fx),high=hasRateConvert(bounds.max,currency,fx);
+  return {isRange:true,uzs:hasRateFormatNumber(low.uzs)+" – "+hasRateFormatNumber(high.uzs)+" сум",usd:"≈ $"+hasRateFormatUSD(low.usd)+" – $"+hasRateFormatUSD(high.usd)};
 }
 async function hasRateLoad(){
   try{

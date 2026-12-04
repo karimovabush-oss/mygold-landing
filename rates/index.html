@@ -41,7 +41,11 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .uzs.range{font-size:clamp(18px,2.25vw,35px);line-height:1.2;white-space:normal}.usd.range{font-size:clamp(13px,1.3vw,21px);line-height:1.25;white-space:normal}
 @media(max-aspect-ratio:1/1){.uzs.range{font-size:clamp(14px,3.3vw,19px)}.usd.range{font-size:clamp(11px,2.7vw,14px)}}
+.table-head,.purity,.purity small,.uzs,.usd{font-family:'Lexend',sans-serif}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <main class="screen">
@@ -74,7 +78,7 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 <script>
 const PRICE_API="https://linen-upright-programmingtool.replit.app/api/gold/price";
 const CBU_API="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
-const ORDER=[375,585,750,916,999];
+const ORDER=[375,585,750,875,916,999];
 const rowsEl=document.getElementById("rows"),statusEl=document.getElementById("status"),updatedEl=document.getElementById("updated"),fxEl=document.getElementById("fx");
 function num(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\s\u00a0]/g,"").replace(",", "."))}
 function dateNum(v){if(!v)return 0;const a=String(v).split(".");const s=a.length===3?a[2]+"-"+a[1]+"-"+a[0]:String(v);const n=Date.parse(s);return Number.isNaN(n)?0:n}
@@ -83,12 +87,33 @@ const fmtNum=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(
 const fmtUsd=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 async function getJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
 function convert(raw,currency,fx){const value=currency==="USD"?raw*fx:raw;const uzs=Math.round(value/1000)*1000;return {uzs,usd:uzs/fx}}
+function buybackRangeBuybackRange(item){
+  const minKeys=["minBuyPricePerGram","buyPriceMinPerGram","buyPricePerGramMin","buyMinPricePerGram","minBuybackPricePerGram","buybackMinPricePerGram","buybackPriceMinPerGram","minBuyPrice","buyPriceMin","buyMinPrice","minBuybackPrice","buybackMinPrice","minPricePerGram","priceMinPerGram","minPrice","priceMin","buyPriceFrom","buyPriceFromPerGram","buybackPriceFrom"];
+  const maxKeys=["maxBuyPricePerGram","buyPriceMaxPerGram","buyPricePerGramMax","buyMaxPricePerGram","maxBuybackPricePerGram","buybackMaxPricePerGram","buybackPriceMaxPerGram","maxBuyPrice","buyPriceMax","buyMaxPrice","maxBuybackPrice","buybackMaxPrice","maxPricePerGram","priceMaxPerGram","maxPrice","priceMax","buyPriceTo","buyPriceToPerGram","buybackPriceTo"];
+  const normalize=k=>String(k).toLowerCase().replace(/[^a-z0-9]/g,"");
+  const read=(obj,keys)=>{if(!obj||typeof obj!=="object")return NaN;for(const key of keys){if(obj[key]!=null){const n=num(obj[key]);if(Number.isFinite(n)&&n>0)return n;}}const wanted=new Set(keys.map(normalize));for(const [key,value] of Object.entries(obj)){if(wanted.has(normalize(key))){const n=num(value);if(Number.isFinite(n)&&n>0)return n;}}return NaN;};
+  let min=read(item,minKeys),max=read(item,maxKeys);
+  const nestedNames=["buyPriceRange","buybackPriceRange","buyRange","buybackRange","purchasePriceRange","buyPricePerGram","buyPrice","buybackPrice","buyback"];
+  for(const key of nestedNames){const nested=item?.[key];if(nested&&typeof nested==="object"){if(!(min>0))min=read(nested,["min","minimum","from","low","lower","minPrice","minValue"]);if(!(max>0))max=read(nested,["max","maximum","to","high","upper","maxPrice","maxValue"]);}}
+  const raw=item?.buyPricePerGram;
+  if(typeof raw==="string"){const match=raw.replace(/,/g,".").match(/(\d+(?:\.\d+)?)\s*(?:-|–|—|до|to)\s*(\d+(?:\.\d+)?)/i);if(match){if(!(min>0))min=Number(match[1]);if(!(max>0))max=Number(match[2]);}}
+  const single=num(raw);
+  if(!(min>0)&&max>0&&single>0)min=single;
+  if(!(max>0)&&min>0&&single>0&&single!==min)max=single;
+  if(min>0&&max>0)return {min:Math.min(min,max),max:Math.max(min,max)};
+  return null;
+}
 function priceText(item,data,fx){
-  const currency=String(item.currency||data.currency||"USD").toUpperCase();
+  const purity=Number(item.purity),currency=String(item.currency||data.currency||"USD").toUpperCase();
   if(!["USD","UZS"].includes(currency))return null;
-  const buy=num(item.buyPricePerGram);if(!(buy>0))return null;
-  const one=convert(buy,currency,fx);
-  return {range:false,uzs:fmtNum(one.uzs)+" сум",usd:"≈ $"+fmtUsd(one.usd)};
+  if(purity===375||purity===999){
+    const single=num(item.buyPricePerGram);if(!(single>0))return null;
+    const one=convert(single,currency,fx);
+    return {range:false,uzs:fmtNum(one.uzs)+" сум",usd:"≈ $"+fmtUsd(one.usd)};
+  }
+  const bounds=buybackRange(item);if(!bounds)return null;
+  const low=convert(bounds.min,currency,fx),high=convert(bounds.max,currency,fx);
+  return {range:true,uzs:fmtNum(low.uzs)+" – "+fmtNum(high.uzs)+" сум",usd:"≈ $"+fmtUsd(low.usd)+" – $"+fmtUsd(high.usd)};
 }
 function showError(){statusEl.textContent="Нет связи с системой курса";rowsEl.replaceChildren();const p=document.createElement("div");p.className="loading";p.textContent="Актуальный курс временно недоступен";rowsEl.appendChild(p);updatedEl.textContent="Ожидаем восстановления связи с системой MYGOLD";fxEl.textContent=""}
 async function load(){
