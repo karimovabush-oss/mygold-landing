@@ -133,7 +133,7 @@ function hasRatePriceText(item,data,fx){
   if(!(buy>0))return null;
   const sell=hasRateNum(item.sellPricePerGram);
   const jewelry=purity>=375&&purity<=750;
-  const hasRange=jewelry&&sell>0&&sell!==buy;
+  const hasRange=jewelry&&sell>0;
   if(hasRange){
     const lower=hasRateConvert(Math.min(buy,sell),currency,fx);
     const upper=hasRateConvert(Math.max(buy,sell),currency,fx);
