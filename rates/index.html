@@ -49,9 +49,10 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 .kitco-subtitle{margin-top:6px;color:#92702c;font-size:clamp(10px,.8vw,13px);font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .kitco-live{display:inline-flex;align-items:center;gap:8px;color:#66784f;font-size:clamp(10px,.8vw,13px);font-weight:700;letter-spacing:.1em;white-space:nowrap}
 .kitco-live:before{content:"";width:8px;height:8px;display:block;border-radius:50%;background:#819768;box-shadow:0 0 0 5px rgba(129,151,104,.13)}
-.kitco-chart{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(6px,1vw,16px);overflow:hidden}
-.kitco-chart a{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
-.kitco-chart img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.kitco-chart{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;padding:clamp(6px,1vw,16px);overflow:auto}
+.widget-wrapper{margin:0 auto;width:100%;max-width:100%;display:flex;justify-content:center;align-items:flex-start}
+#widget_precious_metals{margin:0 0 20px 0;width:100%;max-width:100%;min-width:0}
+
 .kitco-caption{display:flex;justify-content:space-between;gap:12px;padding-top:clamp(10px,1.3vh,18px);border-top:1px solid var(--line);color:#776f60;font-size:clamp(9px,.72vw,12px);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,19 +94,43 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
     <div class="kitco-live">LIVE CHART</div>
   </div>
   <div class="kitco-chart">
-    <a href="https://www.kitco.com/connecting.html" target="_blank" rel="noopener noreferrer" aria-label="Открыть Kitco">
-      <img id="kitcoChart" src="https://www.kitconet.com/charts/metals/gold/t24_au_en_usoz_4.gif" alt="Официальный 24-часовой график спотового золота Kitco в долларах США за унцию">
-    </a>
+    <div class="widget-wrapper">
+      <div id="widget_precious_metals"></div>
+    </div>
   </div>
-  <div class="kitco-caption"><span>OFFICIAL KITCO 24H GOLD CHART</span><span>UPDATES EVERY MINUTE</span></div>
+  <div class="kitco-caption"><span>OFFICIAL KITCO PRECIOUS METALS WIDGET</span><span>AU · 24H</span></div>
 </section>
 </main>
 
+<script src="https://storage.googleapis.com/kitco-widgets-storage/widgetPreciousMetals.bundle.js"></script>
 <script>
-const kitcoChart=document.getElementById("kitcoChart");
-const KITCO_CHART_URL="https://www.kitconet.com/charts/metals/gold/t24_au_en_usoz_4.gif";
-function refreshKitcoChart(){kitcoChart.src=KITCO_CHART_URL+"?refresh="+Math.floor(Date.now()/60000)}
-refreshKitcoChart();window.setInterval(refreshKitcoChart,60000);
+(function initKitcoPreciousMetalsWidget(){
+  const init = function(){
+    const mount = document.getElementById("widget_precious_metals");
+    if (!mount) return;
+    if (typeof window.createPreciousMetalsWidget === "function") {
+      const measuredWidth = Math.floor(mount.parentElement.getBoundingClientRect().width);
+      const config = {
+        widgetId: "widget_precious_metals",
+        width: String(Math.max(400, measuredWidth)),
+        isTransparent: false,
+        colorTheme: "light",
+        defaultMetal: "AU",
+        defaultTimeFrame: "24H"
+      };
+      window.createPreciousMetalsWidget("widget_precious_metals", config);
+    } else {
+      console.error("window.createPreciousMetalsWidget is not a function");
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();
+</script>
+<script>
 const PRICE_API="https://linen-upright-programmingtool.replit.app/api/gold/price";
 const CBU_API="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
 const ORDER=[375,585,750,875,916,999];
