@@ -191,7 +191,7 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
   if(!chartEl)return;
 
   const formatUsd=value=>"$"+Number(value).toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:4});
-  const formatTime=value=>value?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(value)):"время не указано";
+  const formatTime=value=>value?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(value)):"время не указано";
   async function getJson(url){
     const response=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});
     if(!response.ok)throw new Error("XAUS HTTP "+response.status);
@@ -205,6 +205,17 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
   }
 
   let chart=null,lineSeries=null,chartReady=false;
+  let lastQuoteReceivedAt=0,lastSourceAgeSeconds=0,lastQuoteAsOf="",lastApiState="unknown";
+  function renderQuoteAge(){
+    if(!lastQuoteReceivedAt)return;
+    const age=Math.max(0,Math.floor(lastSourceAgeSeconds+(Date.now()-lastQuoteReceivedAt)/1000));
+    quoteTimeEl.textContent="Котировка: "+lastQuoteAsOf+" · "+age+" сек. назад";
+    if(lastApiState==="stale"||age>180){
+      setState("stale",age>180?"Котировка давно не обновлялась":"Последняя известная цена");
+    }else if(lastApiState==="fresh"){
+      setState("fresh","Проверка каждую секунду · котировка XAUS");
+    }
+  }
   if(window.LightweightCharts){
     chart=LightweightCharts.createChart(chartEl,{
       width:Math.max(320,chartEl.clientWidth),
@@ -262,12 +273,11 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
       spotEl.textContent=formatUsd(gramPrice);
       const asOf=data.price_as_of||data.data_state?.as_of||data.updated_at;
       const age=Number(data.data_state?.age_seconds);
-      quoteTimeEl.textContent="Котировка: "+formatTime(asOf)+(Number.isFinite(age)?" · "+Math.max(0,Math.round(age))+" сек. назад":"");
-      if(spotState==="stale"||data.stale===true){
-        setState("stale","Последняя известная цена");
-      }else{
-        setState("fresh","Котировка XAUS актуальна");
-      }
+      lastQuoteReceivedAt=Date.now();
+      lastSourceAgeSeconds=Number.isFinite(age)?Math.max(0,age):0;
+      lastQuoteAsOf=formatTime(asOf);
+      lastApiState=(spotState==="stale"||data.stale===true)?"stale":spotState;
+      renderQuoteAge();
     }catch(error){
       setState("error","Нет связи с XAUS");
       if(spotEl.textContent==="—")quoteTimeEl.textContent="Не удалось получить цену за грамм";
@@ -313,7 +323,8 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 
   refreshSpot();
   refreshHistory();
-  window.setInterval(refreshSpot,60000);
+  window.setInterval(renderQuoteAge,1000);
+  window.setInterval(refreshSpot,30000);
   window.setInterval(refreshHistory,300000);
 })();
 </script>
