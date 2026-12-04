@@ -89,7 +89,7 @@ function priceText(item,data,fx){
  const buy=num(item.buyPricePerGram);if(!(buy>0))return null;
  const sell=num(item.sellPricePerGram);
  const isJewelry=purity>=375&&purity<=750;
- const hasRange=isJewelry&&sell>0&&sell!==buy;
+ const hasRange=isJewelry&&sell>0;
  if(hasRange){
   const lo=convert(Math.min(buy,sell),currency,fx),hi=convert(Math.max(buy,sell),currency,fx);
   return {range:true,uzs:fmtNum(lo.uzs)+" – "+fmtNum(hi.uzs)+" сум",usd:"≈ $"+fmtUsd(lo.usd)+" – $"+fmtUsd(hi.usd)};
