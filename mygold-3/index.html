@@ -70,13 +70,24 @@ async function branchRateJson(url){const r=await fetch(url,{headers:{"Accept":"a
 const branchRateFormatNumber=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n);
 const branchRateFormatUSD=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 function branchRateConvert(raw,currency,fx){const amount=currency==="USD"?raw*fx:raw;const uzs=Math.round(amount/1000)*1000;return {uzs,usd:uzs/fx}}
-function branchRateBuybackRangeBuybackRange(item){
+function branchRateBuybackRange(item){
   const minKeys=["minBuyPricePerGram","buyPriceMinPerGram","buyPricePerGramMin","buyMinPricePerGram","minBuybackPricePerGram","buybackMinPricePerGram","buybackPriceMinPerGram","minBuyPrice","buyPriceMin","buyMinPrice","minBuybackPrice","buybackMinPrice","minPricePerGram","priceMinPerGram","minPrice","priceMin","buyPriceFrom","buyPriceFromPerGram","buybackPriceFrom"];
   const maxKeys=["maxBuyPricePerGram","buyPriceMaxPerGram","buyPricePerGramMax","buyMaxPricePerGram","maxBuybackPricePerGram","buybackMaxPricePerGram","buybackPriceMaxPerGram","maxBuyPrice","buyPriceMax","buyMaxPrice","maxBuybackPrice","buybackMaxPrice","maxPricePerGram","priceMaxPerGram","maxPrice","priceMax","buyPriceTo","buyPriceToPerGram","buybackPriceTo"];
   const normalize=k=>String(k).toLowerCase().replace(/[^a-z0-9]/g,"");
   const read=(obj,keys)=>{if(!obj||typeof obj!=="object")return NaN;for(const key of keys){if(obj[key]!=null){const n=branchRateNum(obj[key]);if(Number.isFinite(n)&&n>0)return n;}}const wanted=new Set(keys.map(normalize));for(const [key,value] of Object.entries(obj)){if(wanted.has(normalize(key))){const n=branchRateNum(value);if(Number.isFinite(n)&&n>0)return n;}}return NaN;};
   let min=read(item,minKeys),max=read(item,maxKeys);
-  const nestedNames=["buyPriceRange","buybackPriceRange","buyRange","buybackRange","purchasePriceRange","buyPricePerGram","buyPrice","buybackPrice","buyback"];
+  for(const [key,value] of Object.entries(item||{})){
+    if(value==null||typeof value==="object")continue;
+    const k=normalize(key);
+    if(/sell|sale|retail/.test(k))continue;
+    const buyContext=/(buy|buyback|purchase|acquisition|skup)/.test(k);
+    const priceContext=/(price|rate|amount|gram)/.test(k);
+    if(!buyContext||!priceContext)continue;
+    const parsed=branchRateNum(value);if(!(parsed>0))continue;
+    if(!(min>0)&&/(min|minimum|from|lower|low|start)/.test(k))min=parsed;
+    if(!(max>0)&&/(max|maximum|to|upper|high|end)/.test(k))max=parsed;
+  }
+  const nestedNames=["buyPriceRange","buybackPriceRange","buyRange","buybackRange","purchasePriceRange","priceRange","buyPricePerGram","buyPrice","buybackPrice","buyback"];
   for(const key of nestedNames){const nested=item?.[key];if(nested&&typeof nested==="object"){if(!(min>0))min=read(nested,["min","minimum","from","low","lower","minPrice","minValue"]);if(!(max>0))max=read(nested,["max","maximum","to","high","upper","maxPrice","maxValue"]);}}
   const raw=item?.buyPricePerGram;
   if(typeof raw==="string"){const match=raw.replace(/,/g,".").match(/(\d+(?:\.\d+)?)\s*(?:-|–|—|до|to)\s*(\d+(?:\.\d+)?)/i);if(match){if(!(min>0))min=Number(match[1]);if(!(max>0))max=Number(match[2]);}}
