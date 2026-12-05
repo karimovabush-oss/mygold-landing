@@ -339,7 +339,7 @@ function getFx(payload){const a=Array.isArray(payload)?payload:Array.isArray(pay
 const fmtNum=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n);
 const fmtUsd=n=>new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 async function getJson(url){const r=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
-function convert(raw,currency,fx){const value=currency==="USD"?raw*fx:raw;const uzs=Math.round(value/1000)*1000;return {uzs,usd:uzs/fx}}
+function convert(raw,currency,fx){const usd=currency==="USD"?raw:raw/fx;const exactUzs=usd*fx;const uzs=Math.round(exactUzs/1000)*1000;return {uzs,usd}}
 function buybackRange(item){
   const minKeys=["minBuyPricePerGram","buyPriceMinPerGram","buyPricePerGramMin","buyMinPricePerGram","minBuybackPricePerGram","buybackMinPricePerGram","buybackPriceMinPerGram","minBuyPrice","buyPriceMin","buyMinPrice","minBuybackPrice","buybackMinPrice","minPricePerGram","priceMinPerGram","minPrice","priceMin","buyPriceFrom","buyPriceFromPerGram","buybackPriceFrom"];
   const maxKeys=["maxBuyPricePerGram","buyPriceMaxPerGram","buyPricePerGramMax","buyMaxPricePerGram","maxBuybackPricePerGram","buybackMaxPricePerGram","buybackPriceMaxPerGram","maxBuyPrice","buyPriceMax","buyMaxPrice","maxBuybackPrice","buybackMaxPrice","maxPricePerGram","priceMaxPerGram","maxPrice","priceMax","buyPriceTo","buyPriceToPerGram","buybackPriceTo"];
