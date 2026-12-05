@@ -385,7 +385,7 @@ async function load(){
   const [data,fxData]=await Promise.all([getJson(PRICE_API+"?_="+Date.now()),getJson(CBU_API+"?_="+Date.now())]);
   const fx=getFx(fxData);
   const prices=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&typeof x==="object"&&Number(x.purity)!==816);
-    const base585=prices.find(item=>Number(item.purity)===585||String(item.displayLabel||"").replace(/\\s/g,"")==="583/585");
+    const base585=prices.find(item=>Number(item.purity)===585||String(item.displayLabel||"").replace(/\s/g,"")==="583/585");
     const base585Range=base585?buybackRange(base585):null;
     if(base585Range){
       const baseCurrency=String(base585.currency||data.currency||"USD").toUpperCase();
