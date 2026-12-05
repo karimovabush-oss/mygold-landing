@@ -304,11 +304,19 @@ async function homeRateLoad(){
     const [data,fxData]=await Promise.all([homeRateJson(homeRateAPI+"?_="+Date.now()),homeRateJson(homeRateCBU+"?_="+Date.now())]);
     const fx=homeRateFx(fxData);
     const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&typeof x==="object"&&Number(x.purity)!==816);
-    const fallbackRanges=[
-      {purity:875,displayLabel:"875",currency:"USD",buyPricePerGram:100.58,buyPriceMinPerGram:100.58,buyPriceMaxPerGram:108.77},
-      {purity:916,displayLabel:"916",currency:"USD",buyPricePerGram:105.30,buyPriceMinPerGram:105.30,buyPriceMaxPerGram:113.88}
-    ];
-    fallbackRanges.forEach(fallback=>{if(!rows.some(item=>Number(item.purity)===fallback.purity))rows.push(fallback)});
+    const base585=rows.find(item=>Number(item.purity)===585||String(item.displayLabel||"").replace(/\\s/g,"")==="583/585");
+    const base585Range=base585?homeRateBuybackRange(base585):null;
+    if(base585Range){
+      const baseCurrency=String(base585.currency||data.currency||"USD").toUpperCase();
+      const derivedRanges=[
+        {purity:875,displayLabel:"875",currency:baseCurrency,buyPricePerGram:base585Range.min*1.49,buyPriceMinPerGram:base585Range.min*1.49,buyPriceMaxPerGram:base585Range.max*1.49},
+        {purity:916,displayLabel:"916",currency:baseCurrency,buyPricePerGram:base585Range.min*1.56,buyPriceMinPerGram:base585Range.min*1.56,buyPriceMaxPerGram:base585Range.max*1.56}
+      ];
+      derivedRanges.forEach(rate=>{
+        const existing=rows.findIndex(item=>Number(item.purity)===rate.purity);
+        if(existing>=0)rows[existing]=rate;else rows.push(rate);
+      });
+    }
     rows.sort((a,b)=>{
       const i=homeRateORDER.indexOf(Number(a.purity)===816?916:Number(a.purity)),j=homeRateORDER.indexOf(Number(b.purity)===816?916:Number(b.purity));
       return(i<0?999:i)-(j<0?999:j)
