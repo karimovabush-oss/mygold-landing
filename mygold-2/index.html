@@ -118,7 +118,7 @@ async function branchRateLoad(){
     const [data,fxData]=await Promise.all([branchRateJson(branchRateAPI+"?_="+Date.now()),branchRateJson(branchRateCBU+"?_="+Date.now())]);
     const fx=branchRateFx(fxData);
     const rows=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&typeof x==="object"&&Number(x.purity)!==816);
-    const base585=rows.find(item=>Number(item.purity)===585||String(item.displayLabel||"").replace(/\\s/g,"")==="583/585");
+    const base585=rows.find(item=>Number(item.purity)===585||String(item.displayLabel||"").replace(/\s/g,"")==="583/585");
     const base585Range=base585?branchRateBuybackRange(base585):null;
     if(base585Range){
       const baseCurrency=String(base585.currency||data.currency||"USD").toUpperCase();
