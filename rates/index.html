@@ -146,222 +146,40 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
     <span id="fx">Цены могут меняться в течение дня</span>
     <strong>MYGOLD.UZ</strong>
   </footer>
-<section class="xaus-panel" aria-label="График XAUS: спотовая цена золота за грамм в долларах США">
+<section class="xaus-panel" aria-label="Биржевая цена золота и график XAUS">
   <div class="xaus-heading">
     <div>
       <div class="xaus-brand">XAUS</div>
-      <div class="xaus-subtitle">GOLD SPOT · USD / GRAM</div>
+      <div class="xaus-subtitle">LIVE GOLD MARKET DATA · USD</div>
     </div>
-    <div class="xaus-state"><span class="xaus-state-dot" id="xausStateDot"></span><span id="xausState">Подключение к XAUS…</span></div>
+    <div class="xaus-state"><span class="xaus-state-dot" style="background:#819768"></span><span>Официальные биржевые данные XAUS</span></div>
   </div>
-  <div class="xaus-quote">
-    <div>
-      <div class="xaus-quote-label">СПОТОВАЯ ЦЕНА · 1 ГРАММ</div>
-      <div class="xaus-spot-price" id="xausSpotPrice">—</div>
-      <div class="xaus-quote-unit">USD / GRAM · XAU</div>
-    </div>
-    <div class="xaus-quote-time" id="xausQuoteTime">Ожидаем котировку</div>
+  <div style="display:grid;grid-template-columns:minmax(260px,0.8fr) minmax(0,1.7fr);gap:16px;align-items:stretch">
+    <iframe
+      src="https://xaus.com/widgets/price/?theme=light&currency=USD"
+      title="XAUS live gold spot price"
+      loading="eager"
+      referrerpolicy="strict-origin-when-cross-origin"
+      style="width:100%;height:190px;border:0;border-radius:12px;background:#fffdf7"
+      allow="fullscreen"></iframe>
+    <iframe
+      src="https://xaus.com/widgets/chart/?theme=light&range=1m"
+      title="XAUS live gold price chart"
+      loading="eager"
+      referrerpolicy="strict-origin-when-cross-origin"
+      style="width:100%;height:390px;border:0;border-radius:12px;background:#fffdf7"
+      allow="fullscreen"></iframe>
   </div>
-  <div class="xaus-chart-shell">
-    <div class="xaus-chart-heading"><span>ДИНАМИКА ЗОЛОТА</span><span>ПОСЛЕДНИЕ 48 ЧАСОВ · USD / ГРАММ</span></div>
-    <div class="xaus-chart" id="xausChart"><div class="xaus-chart-message" id="xausChartMessage">Загружаем историю XAUS…</div></div>
-  </div>
-  <div class="xaus-caption">
-    <span id="xausCoverage">История XAUS · 48 часов</span>
-    <span>INDICATIVE SPOT · NOT MYGOLD BUYBACK</span>
-    <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">CHART BY TRADINGVIEW · © 2025</a>
-    <a href="https://xaus.com/api/" target="_blank" rel="noopener noreferrer">DATA BY XAUS</a>
+  <div class="xaus-attribution" style="margin-top:10px">
+    <span>ЦЕНА И ГРАФИК НАПРЯМУЮ ОТ XAUS</span>
+    <a href="https://xaus.com/" target="_blank" rel="noopener noreferrer">Открыть XAUS</a>
+    <a href="https://xaus.com/api/" target="_blank" rel="noopener noreferrer">Документация API</a>
   </div>
 </section>
 </main>
 
 <script src="https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
-<script>
-(function initXausGoldGramChart(){
-  const SPOT_URL="https://xaus.com/api/v1/spot?currency=USD&unit=gram&compact=1";
-  const INTRADAY_URL="https://xaus.com/api/v1/intraday?symbol=xau&hours=48";
-  const TROY_OUNCE_GRAMS=31.1034768;
-  const chartEl=document.getElementById("xausChart");
-  const chartMessage=document.getElementById("xausChartMessage");
-  const spotEl=document.getElementById("xausSpotPrice");
-  const stateEl=document.getElementById("xausState");
-  const stateDot=document.getElementById("xausStateDot");
-  const quoteTimeEl=document.getElementById("xausQuoteTime");
-  const coverageEl=document.getElementById("xausCoverage");
-  if(!chartEl)return;
 
-  const formatUsd=value=>"$"+Number(value).toLocaleString("en-US",{minimumFractionDigits:4,maximumFractionDigits:4});
-  const formatTime=value=>value?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(value)):"время не указано";
-  async function getJson(url){
-    const response=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});
-    const body=await response.text();
-    let data;
-    try{data=JSON.parse(body)}catch(_){throw new Error("HTTP "+response.status+" · ответ не JSON")}
-    if(!response.ok){
-      const detail=data?.error||data?.message||data?.data_state?.status||("HTTP "+response.status);
-      throw new Error(String(detail).slice(0,100));
-    }
-    return data;
-  }
-  function saveLastRealQuote(price,asOf){
-    try{localStorage.setItem("mygold_xaus_last_real_quote",JSON.stringify({price,asOf:asOf||new Date().toISOString(),savedAt:Date.now()}))}catch(_){}
-  }
-  function showLastRealQuote(error){
-    try{
-      const saved=JSON.parse(localStorage.getItem("mygold_xaus_last_real_quote")||"null");
-      if(saved&&Number(saved.price)>0&&Number(saved.savedAt)>0&&Date.now()-Number(saved.savedAt)<86400000){
-        spotEl.textContent=formatUsd(Number(saved.price));
-        const age=Math.max(0,Math.floor((Date.now()-Number(saved.savedAt))/1000));
-        quoteTimeEl.textContent="Последняя реальная котировка: "+formatTime(saved.asOf)+" · сохранена "+age+" сек. назад";
-        setState("stale","Нет связи с XAUS · показана последняя цена");
-        return;
-      }
-    }catch(_){}
-    setState("error","XAUS: "+String(error?.message||"нет ответа").slice(0,54));
-    if(spotEl.textContent==="—")quoteTimeEl.textContent="Ошибка XAUS: "+String(error?.message||"не удалось получить цену").slice(0,90);
-  }
-  function setState(kind,label){
-    stateEl.textContent=label;
-    stateEl.classList.toggle("stale",kind==="stale");
-    stateEl.classList.toggle("error",kind==="error");
-    stateDot.style.background=kind==="fresh"?"#819768":kind==="stale"?"#c48a36":"#b94c43";
-  }
-
-  let chart=null,lineSeries=null,chartReady=false;
-  let lastQuoteReceivedAt=0,lastSourceAgeSeconds=0,lastQuoteAsOf="",lastApiState="unknown";
-  function renderQuoteAge(){
-    if(!lastQuoteReceivedAt)return;
-    const age=Math.max(0,Math.floor(lastSourceAgeSeconds+(Date.now()-lastQuoteReceivedAt)/1000));
-    quoteTimeEl.textContent="Котировка: "+lastQuoteAsOf+" · "+age+" сек. назад";
-    if(lastApiState==="stale"||age>180){
-      setState("stale",age>180?"Котировка давно не обновлялась":"Последняя известная цена");
-    }else if(lastApiState==="fresh"){
-      setState("fresh","Проверка каждую секунду · котировка XAUS");
-    }
-  }
-  if(window.LightweightCharts){
-    chart=LightweightCharts.createChart(chartEl,{
-      width:Math.max(320,chartEl.clientWidth),
-      height:Math.max(260,chartEl.clientHeight),
-      layout:{
-        background:{type:LightweightCharts.ColorType.Solid,color:"#fffdf7"},
-        attributionLogo:true,
-        textColor:"#776f60",
-        fontFamily:"Lexend, Arial, sans-serif",
-        fontSize:12
-      },
-      grid:{
-        vertLines:{color:"rgba(173,129,43,.10)"},
-        horzLines:{color:"rgba(173,129,43,.14)"}
-      },
-      rightPriceScale:{borderColor:"rgba(173,129,43,.2)",minimumWidth:78},
-      timeScale:{borderColor:"rgba(173,129,43,.2)",timeVisible:true,secondsVisible:false,rightOffset:5},
-      crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
-      localization:{
-        priceFormatter:price=>formatUsd(price),
-        timeFormatter:time=>new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(Number(time)*1000))
-      }
-    });
-    lineSeries=chart.addSeries(LightweightCharts.LineSeries,{
-      color:"#b28a39",
-      lineWidth:3,
-      priceLineVisible:true,
-      lastValueVisible:true,
-      priceFormat:{type:"price",precision:4,minMove:0.0001},
-      crosshairMarkerVisible:true
-    });
-    const resize=()=>{
-      if(!chart)return;
-      chart.resize(Math.max(320,chartEl.clientWidth),Math.max(260,chartEl.clientHeight));
-    };
-    if("ResizeObserver" in window){
-      const observer=new ResizeObserver(resize);
-      observer.observe(chartEl);
-    }else{
-      window.addEventListener("resize",resize);
-    }
-    chartReady=true;
-  }else{
-    chartMessage.textContent="Не удалось загрузить библиотеку графика. Проверьте соединение с CDN.";
-  }
-
-  async function refreshSpot(){
-    try{
-      let data;
-      try{
-        data=await getJson(SPOT_URL);
-      }catch(primaryError){
-        console.warn("XAUS spot compact request failed; retrying standard response:",primaryError);
-        data=await getJson("https://xaus.com/api/v1/spot?currency=USD&unit=gram");
-      }
-      const spotState=data.data_state?.status||"unknown";
-      if(spotState==="unavailable")throw new Error("цена временно недоступна (503)");
-      let gramPrice=Number(data.xau?.price);
-      const unit=String(data.xau?.unit||"").toLowerCase();
-      if(gramPrice>0&&unit==="troy_oz")gramPrice=gramPrice/TROY_OUNCE_GRAMS;
-      else if(gramPrice>0&&unit==="kg")gramPrice=gramPrice/1000;
-      else if(gramPrice>0&&unit&&unit!=="gram")throw new Error("неизвестная единица XAUS: "+unit);
-      if(!(gramPrice>0))gramPrice=Number(data.per_gram_usd);
-      if(!(gramPrice>0)&&Number(data.spot_usd_oz)>0)gramPrice=Number(data.spot_usd_oz)/TROY_OUNCE_GRAMS;
-      if(!(gramPrice>0))throw new Error("XAUS не вернул цену за грамм");
-      const asOf=data.price_as_of||data.data_state?.as_of||data.updated_at;
-      saveLastRealQuote(gramPrice,asOf);
-      spotEl.textContent=formatUsd(gramPrice);
-      const age=Number(data.data_state?.age_seconds);
-      lastQuoteReceivedAt=Date.now();
-      lastSourceAgeSeconds=Number.isFinite(age)?Math.max(0,age):0;
-      lastQuoteAsOf=formatTime(asOf);
-      lastApiState=(spotState==="stale"||data.stale===true)?"stale":"fresh";
-      renderQuoteAge();
-    }catch(error){
-      console.error("XAUS spot request failed:",error);
-      showLastRealQuote(error);
-    }
-  }
-
-  async function refreshHistory(){
-    try{
-      const data=await getJson(INTRADAY_URL);
-      if(data.data_state?.status==="unavailable")throw new Error("XAUS intraday unavailable");
-      const raw=Array.isArray(data.points)?data.points:[];
-      const byTime=new Map();
-      raw.forEach(point=>{
-        const time=Math.floor(Number(point.t));
-        const ouncePrice=Number(point.p);
-        if(Number.isFinite(time)&&time>0&&Number.isFinite(ouncePrice)&&ouncePrice>0){
-          byTime.set(time,{time,value:Number((ouncePrice/TROY_OUNCE_GRAMS).toFixed(4))});
-        }
-      });
-      const points=Array.from(byTime.values()).sort((a,b)=>a.time-b.time);
-      if(!points.length)throw new Error("XAUS returned no intraday points");
-      if(!chartReady||!lineSeries)return;
-      lineSeries.setData(points);
-      chart.timeScale().fitContent();
-      if(chartMessage)chartMessage.style.display="none";
-      const coverage=Number(data.coverage_seconds);
-      if(coverage>0){
-        const hours=Math.min(48,coverage/3600);
-        coverageEl.textContent="ИСТОРИЯ: "+(hours>=47.5?"48 ЧАСОВ":hours.toFixed(1).replace(".",",")+" ЧАСА")+" · USD / ГРАММ";
-      }else{
-        coverageEl.textContent="ИСТОРИЯ XAUS · USD / ГРАММ";
-      }
-    }catch(error){
-      console.error("XAUS intraday:",error);
-      if(chartMessage){
-        chartMessage.style.display=chartReady?"flex":"none";
-        if(!lineSeries||!lineSeries.data().length)chartMessage.textContent="История золота XAUS временно недоступна.";
-      }
-      if(coverageEl)coverageEl.textContent="ИСТОРИЯ XAUS ВРЕМЕННО НЕДОСТУПНА";
-    }
-  }
-
-  refreshSpot();
-  refreshHistory();
-  window.setInterval(renderQuoteAge,1000);
-  window.setInterval(refreshSpot,30000);
-  window.setInterval(refreshHistory,300000);
-})();
-</script>
 <script>
 const PRICE_API="https://linen-upright-programmingtool.replit.app/api/gold/price";
 const CBU_API="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
