@@ -1,46 +1,72 @@
 const http = require("node:http");
 const PORT = Number(process.env.PORT || 10000);
 const ORIGIN = "https://xaus.com";
+const ALLOWED_ORIGINS = new Set(["https://mygoldgroup.uz","https://www.mygoldgroup.uz","https://mygold-rates.onrender.com"]);
 const cache = new Map();
-const TTL = { spot: 30000, intraday: 300000 };
 const stale = new Map();
-function send(res, status, data) {
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "https://mygoldgroup.uz",
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Cache-Control": "no-store"
-  });
+const TTL = { spot: 25000, intraday: 240000 };
+function send(req,res,status,data) {
+  const origin = req.headers.origin || "";
+  const headers = {
+    "Content-Type":"application/json; charset=utf-8",
+    "Access-Control-Allow-Methods":"GET, OPTIONS",
+    "Access-Control-Allow-Headers":"Content-Type",
+    "Cache-Control":"no-store",
+    "Vary":"Origin"
+  };
+  if (ALLOWED_ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  res.writeHead(status,headers);
   res.end(JSON.stringify(data));
 }
-async function getData(kind) {
-  const now = Date.now(), hit = cache.get(kind);
-  if (hit && now - hit.at < TTL[kind]) return { ...hit.data, proxy_cache: true };
+async function upstream(kind) {
   const path = kind === "spot"
-    ? "/api/v1/spot?currency=USD&unit=gram&compact=1"
+    ? "/api/v1/spot?currency=USD&unit=gram&compact=1&debug=1"
     : "/api/v1/intraday?symbol=xau&hours=48";
+  let lastError;
+  for (let attempt=1; attempt<=2; attempt++) {
+    try {
+      const response = await fetch(ORIGIN+path,{
+        headers:{Accept:"application/json","User-Agent":"MYGOLD-XAUS-Proxy/1.1"},
+        signal:AbortSignal.timeout(15000),
+        cache:"no-store"
+      });
+      const raw = await response.text();
+      let data;
+      try { data=JSON.parse(raw); } catch { throw new Error("XAUS returned non-JSON HTTP "+response.status+" body="+raw.slice(0,180)); }
+      if (!response.ok) throw new Error("XAUS HTTP "+response.status+" "+JSON.stringify(data).slice(0,250));
+      if (kind==="spot" && !(Number(data.per_gram_usd)>0 || Number(data.xau?.price)>0)) throw new Error("XAUS spot payload missing price: "+JSON.stringify(data).slice(0,250));
+      if (kind==="intraday" && !Array.isArray(data.points)) throw new Error("XAUS intraday payload missing points: "+JSON.stringify(data).slice(0,250));
+      console.log(JSON.stringify({event:"xaus_upstream_ok",kind,status:response.status,attempt,points:data.points?.length,spot:data.per_gram_usd??data.xau?.price,data_state:data.data_state}));
+      return data;
+    } catch(e) {
+      lastError=e;
+      console.error(JSON.stringify({event:"xaus_upstream_error",kind,attempt,error:String(e.message||e)}));
+      if (attempt<2) await new Promise(r=>setTimeout(r,700));
+    }
+  }
+  throw lastError;
+}
+async function getData(kind) {
+  const now=Date.now(), hit=cache.get(kind);
+  if (hit && now-hit.at<TTL[kind]) return {...hit.data,proxy_cache:true};
   try {
-    const response = await fetch(ORIGIN + path, { headers: { Accept: "application/json", "User-Agent": "MYGOLD-XAUS-Proxy/1.0" }, signal: AbortSignal.timeout(12000) });
-    const data = await response.json();
-    if (!response.ok) throw new Error("XAUS HTTP " + response.status + (data.error ? ": " + data.error : ""));
-    if (kind === "spot" && !(Number(data.per_gram_usd) > 0 || Number(data.xau?.price) > 0)) throw new Error("XAUS returned no spot price");
-    if (kind === "intraday" && !Array.isArray(data.points)) throw new Error("XAUS returned invalid intraday data");
-    cache.set(kind, { at: now, data });
-    stale.set(kind, data);
-    return { ...data, proxy_cache: false };
-  } catch (err) {
-    const last = stale.get(kind);
-    if (last) return { ...last, proxy_stale: true, proxy_error: String(err.message || err) };
-    throw err;
+    const data=await upstream(kind);
+    cache.set(kind,{at:now,data});
+    stale.set(kind,data);
+    return {...data,proxy_cache:false};
+  } catch(e) {
+    const last=stale.get(kind);
+    if(last) return {...last,proxy_stale:true,proxy_error:String(e.message||e)};
+    throw e;
   }
 }
-http.createServer(async (req, res) => {
-  if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": "https://mygoldgroup.uz", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" }); return res.end(); }
-  if (req.method !== "GET") return send(res, 405, { error: "Method not allowed" });
-  if (req.url === "/healthz") return send(res, 200, { ok: true, service: "mygold-xaus-proxy" });
-  const kind = req.url.split("?")[0] === "/spot" ? "spot" : req.url.split("?")[0] === "/intraday" ? "intraday" : null;
-  if (!kind) return send(res, 404, { error: "Not found" });
-  try { send(res, 200, await getData(kind)); }
-  catch (err) { send(res, 502, { error: "XAUS upstream unavailable", detail: String(err.message || err) }); }
-}).listen(PORT, "0.0.0.0", () => console.log("MYGOLD XAUS proxy listening on " + PORT));
+http.createServer(async(req,res)=>{
+  const path=req.url.split("?")[0];
+  if(req.method==="OPTIONS"){send(req,res,204,{});return;}
+  if(req.method!=="GET"){send(req,res,405,{error:"Method not allowed"});return;}
+  if(path==="/healthz"){send(req,res,200,{ok:true,service:"mygold-xaus-proxy"});return;}
+  const kind=path==="/spot"?"spot":path==="/intraday"?"intraday":null;
+  if(!kind){send(req,res,404,{error:"Not found"});return;}
+  try { const data=await getData(kind); send(req,res,200,data); }
+  catch(e){send(req,res,502,{error:"XAUS upstream unavailable",detail:String(e.message||e)});}
+}).listen(PORT,"0.0.0.0",()=>console.log("MYGOLD XAUS proxy v1.1 listening on "+PORT));
