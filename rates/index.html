@@ -209,8 +209,8 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 <script src="https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
 
 <script>
-const PRICE_API="https://mygold-xaus-proxy.onrender.com/gold";
-const CBU_API="https://mygold-xaus-proxy.onrender.com/fx";
+const PRICE_API="https://linen-upright-programmingtool.replit.app/api/gold/price";
+const CBU_API="https://cbu.uz/ru/arkhiv-kursov-valyut/json/USD/";
 const ORDER=[375,585,750,875,916,999];
 const rowsEl=document.getElementById("rows"),statusEl=document.getElementById("status"),updatedEl=document.getElementById("updated"),fxEl=document.getElementById("fx");
 function num(v){if(typeof v==="number")return Number.isFinite(v)?v:NaN;return Number(String(v??"").replace(/[\s\u00a0]/g,"").replace(",", "."))}
@@ -262,7 +262,7 @@ function priceText(item,data,fx){
 function showError(){statusEl.textContent="Нет связи с системой курса";rowsEl.replaceChildren();const p=document.createElement("div");p.className="loading";p.textContent="Актуальный курс временно недоступен";rowsEl.appendChild(p);updatedEl.textContent="Ожидаем восстановления связи с системой MYGOLD";fxEl.textContent=""}
 async function load(){
  try{
-  const [data,fxData]=await Promise.all([getJson(PRICE_API),getJson(CBU_API)]);
+  const [data,fxData]=await Promise.all([getJson(PRICE_API+"?_="+Date.now()),getJson(CBU_API+"?_="+Date.now())]);
   const fx=getFx(fxData);
   const prices=(Array.isArray(data.prices)?data.prices:[]).filter(x=>x&&typeof x==="object"&&Number(x.purity)!==816);
     const base585=prices.find(item=>Number(item.purity)===585||String(item.displayLabel||"").replace(/\s/g,"")==="583/585");
