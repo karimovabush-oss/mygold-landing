@@ -194,8 +194,31 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
   const formatTime=value=>value?new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(value)):"время не указано";
   async function getJson(url){
     const response=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});
-    if(!response.ok)throw new Error("XAUS HTTP "+response.status);
-    return response.json();
+    const body=await response.text();
+    let data;
+    try{data=JSON.parse(body)}catch(_){throw new Error("HTTP "+response.status+" · ответ не JSON")}
+    if(!response.ok){
+      const detail=data?.error||data?.message||data?.data_state?.status||("HTTP "+response.status);
+      throw new Error(String(detail).slice(0,100));
+    }
+    return data;
+  }
+  function saveLastRealQuote(price,asOf){
+    try{localStorage.setItem("mygold_xaus_last_real_quote",JSON.stringify({price,asOf:asOf||new Date().toISOString(),savedAt:Date.now()}))}catch(_){}
+  }
+  function showLastRealQuote(error){
+    try{
+      const saved=JSON.parse(localStorage.getItem("mygold_xaus_last_real_quote")||"null");
+      if(saved&&Number(saved.price)>0&&Number(saved.savedAt)>0&&Date.now()-Number(saved.savedAt)<86400000){
+        spotEl.textContent=formatUsd(Number(saved.price));
+        const age=Math.max(0,Math.floor((Date.now()-Number(saved.savedAt))/1000));
+        quoteTimeEl.textContent="Последняя реальная котировка: "+formatTime(saved.asOf)+" · сохранена "+age+" сек. назад";
+        setState("stale","Нет связи с XAUS · показана последняя цена");
+        return;
+      }
+    }catch(_){}
+    setState("error","XAUS: "+String(error?.message||"нет ответа").slice(0,54));
+    if(spotEl.textContent==="—")quoteTimeEl.textContent="Ошибка XAUS: "+String(error?.message||"не удалось получить цену").slice(0,90);
   }
   function setState(kind,label){
     stateEl.textContent=label;
@@ -264,24 +287,35 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
 
   async function refreshSpot(){
     try{
-      const data=await getJson(SPOT_URL);
+      let data;
+      try{
+        data=await getJson(SPOT_URL);
+      }catch(primaryError){
+        console.warn("XAUS spot compact request failed; retrying standard response:",primaryError);
+        data=await getJson("https://xaus.com/api/v1/spot?currency=USD&unit=gram");
+      }
       const spotState=data.data_state?.status||"unknown";
-      if(spotState==="unavailable")throw new Error("XAUS price unavailable");
-      const gramPrice=Number(data.xau?.price??data.per_gram_usd);
-      if(!(gramPrice>0))throw new Error("XAUS returned no gram price");
-      if(String(data.xau?.unit||"").toLowerCase()!=="gram" && data.xau?.unit!=null)throw new Error("XAUS unit is not gram");
-      spotEl.textContent=formatUsd(gramPrice);
+      if(spotState==="unavailable")throw new Error("цена временно недоступна (503)");
+      let gramPrice=Number(data.xau?.price);
+      const unit=String(data.xau?.unit||"").toLowerCase();
+      if(gramPrice>0&&unit==="troy_oz")gramPrice=gramPrice/TROY_OUNCE_GRAMS;
+      else if(gramPrice>0&&unit==="kg")gramPrice=gramPrice/1000;
+      else if(gramPrice>0&&unit&&unit!=="gram")throw new Error("неизвестная единица XAUS: "+unit);
+      if(!(gramPrice>0))gramPrice=Number(data.per_gram_usd);
+      if(!(gramPrice>0)&&Number(data.spot_usd_oz)>0)gramPrice=Number(data.spot_usd_oz)/TROY_OUNCE_GRAMS;
+      if(!(gramPrice>0))throw new Error("XAUS не вернул цену за грамм");
       const asOf=data.price_as_of||data.data_state?.as_of||data.updated_at;
+      saveLastRealQuote(gramPrice,asOf);
+      spotEl.textContent=formatUsd(gramPrice);
       const age=Number(data.data_state?.age_seconds);
       lastQuoteReceivedAt=Date.now();
       lastSourceAgeSeconds=Number.isFinite(age)?Math.max(0,age):0;
       lastQuoteAsOf=formatTime(asOf);
-      lastApiState=(spotState==="stale"||data.stale===true)?"stale":spotState;
+      lastApiState=(spotState==="stale"||data.stale===true)?"stale":"fresh";
       renderQuoteAge();
     }catch(error){
-      setState("error","Нет связи с XAUS");
-      if(spotEl.textContent==="—")quoteTimeEl.textContent="Не удалось получить цену за грамм";
-      console.error("XAUS spot:",error);
+      console.error("XAUS spot request failed:",error);
+      showLastRealQuote(error);
     }
   }
 
