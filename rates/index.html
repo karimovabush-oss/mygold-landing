@@ -148,33 +148,18 @@ body{color:var(--ink);background:radial-gradient(ellipse at 14% 5%,rgba(218,191,
   </footer>
 <section class="xaus-panel" aria-label="Биржевая цена золота и график XAUS">
   <div class="xaus-heading">
-    <div>
-      <div class="xaus-brand">XAUS</div>
-      <div class="xaus-subtitle">LIVE GOLD MARKET DATA · USD</div>
-    </div>
-    <div class="xaus-state"><span class="xaus-state-dot" style="background:#819768"></span><span>Официальные биржевые данные XAUS</span></div>
+    <div><div class="xaus-brand">XAUS</div><div class="xaus-subtitle">LIVE GOLD MARKET DATA · USD</div></div>
+    <div class="xaus-state" id="xaus-state"><span class="xaus-state-dot"></span><span id="xaus-state-text">Подключение к XAUS…</span></div>
   </div>
-  <div style="display:grid;grid-template-columns:minmax(260px,0.8fr) minmax(0,1.7fr);gap:16px;align-items:stretch">
-    <iframe
-      src="https://xaus.com/widgets/price/?theme=light&currency=USD"
-      title="XAUS live gold spot price"
-      loading="eager"
-      referrerpolicy="strict-origin-when-cross-origin"
-      style="width:100%;height:190px;border:0;border-radius:12px;background:#fffdf7"
-      allow="fullscreen"></iframe>
-    <iframe
-      src="https://xaus.com/widgets/chart/?theme=light&range=1m"
-      title="XAUS live gold price chart"
-      loading="eager"
-      referrerpolicy="strict-origin-when-cross-origin"
-      style="width:100%;height:390px;border:0;border-radius:12px;background:#fffdf7"
-      allow="fullscreen"></iframe>
+  <div class="xaus-quote">
+    <div><div class="xaus-quote-label">БИРЖЕВАЯ ЦЕНА · ЗА 1 ГРАММ</div><div class="xaus-spot-price" id="xaus-price">—</div><div class="xaus-quote-unit">USD / грамм · спотовый рынок золота</div></div>
+    <div class="xaus-quote-time" id="xaus-time">Ожидаем котировку XAUS</div>
   </div>
-  <div class="xaus-attribution" style="margin-top:10px">
-    <span>ЦЕНА И ГРАФИК НАПРЯМУЮ ОТ XAUS</span>
-    <a href="https://xaus.com/" target="_blank" rel="noopener noreferrer">Открыть XAUS</a>
-    <a href="https://xaus.com/api/" target="_blank" rel="noopener noreferrer">Документация API</a>
+  <div class="xaus-chart-shell">
+    <div class="xaus-chart-heading"><span>ДИНАМИКА ЗОЛОТА · USD / ГРАММ</span><span>48 ЧАСОВ</span></div>
+    <div class="xaus-chart" id="xaus-chart"><div class="xaus-chart-message" id="xaus-chart-message">Загружаем биржевой график XAUS…</div><svg id="xaus-svg" viewBox="0 0 900 360" preserveAspectRatio="none" style="display:none;width:100%;height:100%"><defs><linearGradient id="xaus-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#b58b3c" stop-opacity=".28"/><stop offset="100%" stop-color="#b58b3c" stop-opacity="0"/></linearGradient></defs><path id="xaus-area" fill="url(#xaus-fill)"></path><polyline id="xaus-line" fill="none" stroke="#a77c2d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline><g id="xaus-labels" fill="#88795d" font-size="18"></g></svg></div>
   </div>
+  <div class="xaus-caption"><span>Источник котировок: XAUS · обновление автоматически</span><a href="https://xaus.com/" target="_blank" rel="noopener noreferrer">XAUS ↗</a></div>
 </section>
 </main>
 
@@ -272,6 +257,23 @@ if(location.hostname==="mygold-rates.onrender.com"){
  }else{
   load();window.setInterval(load,60000);
  }
+</script>
+
+<script>
+(function(){
+ const spotUrl="https://xaus.com/api/v1/spot?currency=USD&unit=gram&compact=1";
+ const chartUrl="https://xaus.com/api/v1/intraday?symbol=xau&hours=48";
+ const GRAMS_PER_OUNCE=31.1034768;
+ const priceEl=document.getElementById("xaus-price"),state=document.getElementById("xaus-state"),stateText=document.getElementById("xaus-state-text"),timeEl=document.getElementById("xaus-time"),chartMessage=document.getElementById("xaus-chart-message"),svg=document.getElementById("xaus-svg");
+ const usd=n=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ function setState(kind,msg){state.className="xaus-state"+(kind==="ok"?"":(" "+kind));stateText.textContent=msg;}
+ async function json(url){const r=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error("XAUS HTTP "+r.status);return r.json();}
+ function spotValue(d){const v=d?.per_gram_usd??d?.xau?.price??d?.price_per_gram??d?.price;const n=Number(v);if(!(n>0))throw Error("XAUS spot quote unavailable");const unit=String(d?.xau?.unit??d?.unit??"gram").toLowerCase();return unit.includes("ounce")||unit==="oz"?n/GRAMS_PER_OUNCE:unit==="kg"?n/1000:n;}
+ async function loadSpot(){try{const d=await json(spotUrl);const p=spotValue(d);priceEl.textContent=usd(p);const stamp=d?.timestamp??d?.updated_at??d?.time;timeEl.textContent=stamp?"Последнее обновление: "+new Date(stamp).toLocaleString("ru-RU",{timeZone:"Asia/Tashkent"}):"Данные XAUS · USD за грамм";setState("ok","Биржевые данные XAUS");}catch(e){setState("error","Нет связи с XAUS");timeEl.textContent="Не удалось получить свежую котировку";}}
+ function draw(points){const values=points.map(x=>({t:Number(x.t),v:Number(x.p)/GRAMS_PER_OUNCE})).filter(x=>x.t>0&&x.v>0).sort((a,b)=>a.t-b.t);if(values.length<2)throw Error("Not enough chart points");const W=900,H=360,L=68,R=24,T=24,B=42,lo=Math.min(...values.map(x=>x.v)),hi=Math.max(...values.map(x=>x.v)),pad=Math.max((hi-lo)*.12,.03),min=lo-pad,max=hi+pad;const xy=values.map((x,i)=>[L+i*(W-L-R)/(values.length-1),T+(max-x.v)*(H-T-B)/(max-min)]);const line=xy.map(p=>p.join(",")).join(" ");document.getElementById("xaus-line").setAttribute("points",line);document.getElementById("xaus-area").setAttribute("d","M "+L+" "+(H-B)+" L "+xy.map(p=>p.join(" ")).join(" L ")+" L "+(W-R)+" "+(H-B)+" Z");document.getElementById("xaus-labels").innerHTML='<text x="8" y="34">'+usd(max)+'</text><text x="8" y="'+(H-B)+'">'+usd(min)+'</text>';svg.style.display="block";chartMessage.style.display="none";}
+ async function loadChart(){try{const d=await json(chartUrl);const pts=Array.isArray(d)?d:(d.points||d.data?.points||d.data||d.intraday||[]);draw(pts);}catch(e){chartMessage.textContent="График XAUS временно недоступен. Повторная попытка через 5 минут.";}}
+ loadSpot();loadChart();setInterval(loadSpot,60000);setInterval(loadChart,300000);
+})();
 </script>
 </body>
 </html>
