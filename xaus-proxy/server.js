@@ -4,7 +4,9 @@ const ORIGIN = "https://xaus.com";
 const ALLOWED_ORIGINS = new Set(["https://mygoldgroup.uz","https://www.mygoldgroup.uz","https://mygold-rates.onrender.com"]);
 const cache = new Map();
 const stale = new Map();
-const TTL = { spot: 25000, intraday: 240000 };
+const pending = new Map();
+// XAUS live gold: one upstream request per minute for each endpoint.
+const TTL = { spot: 60000, intraday: 60000 };
 function send(req,res,status,data) {
   const origin = req.headers.origin || "";
   const headers = {
@@ -48,17 +50,25 @@ async function upstream(kind) {
 }
 async function getData(kind) {
   const now=Date.now(), hit=cache.get(kind);
-  if (hit && now-hit.at<TTL[kind]) return {...hit.data,proxy_cache:true};
-  try {
-    const data=await upstream(kind);
-    cache.set(kind,{at:now,data});
-    stale.set(kind,data);
-    return {...data,proxy_cache:false};
-  } catch(e) {
-    const last=stale.get(kind);
-    if(last) return {...last,proxy_stale:true,proxy_error:String(e.message||e)};
-    throw e;
-  }
+  if (hit && now-hit.at<TTL[kind]) return {...hit.data,proxy_cache:true,cache_ttl_seconds:Math.ceil((TTL[kind]-(now-hit.at))/1000)};
+  // Coalesce simultaneous requests from TVs and browser tabs.
+  if (pending.has(kind)) return {...await pending.get(kind),proxy_cache:true};
+  const task=(async()=>{
+    try {
+      const data=await upstream(kind);
+      cache.set(kind,{at:Date.now(),data});
+      stale.set(kind,data);
+      return data;
+    } catch(e) {
+      const last=stale.get(kind);
+      if(last) return {...last,proxy_stale:true,proxy_error:String(e.message||e)};
+      throw e;
+    } finally {
+      pending.delete(kind);
+    }
+  })();
+  pending.set(kind,task);
+  return {...await task,proxy_cache:false};
 }
 http.createServer(async(req,res)=>{
   const path=req.url.split("?")[0];
